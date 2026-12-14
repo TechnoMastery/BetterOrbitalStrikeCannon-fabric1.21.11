@@ -9,6 +9,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -18,7 +19,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.ConfigHandler;
-import net.minheur.betterosc.UsedItemsHandler;
+import net.minheur.betterosc.UsedItemsState;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -51,12 +52,17 @@ public final class CrashPig {
         return create(x, y, z, targetWorld, null);
     }
 
-    public static ActionResult handle(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        if (!UsedItemsHandler.getCastedFishingRods().contains(itemUUID)) {
-            UsedItemsHandler.getCastedFishingRods().add(itemUUID);
+    public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
+        ServerWorld world = player.getEntityWorld();
+        MinecraftServer server = world.getServer();
+        if (server == null) return ActionResult.PASS;
+        UsedItemsState usedItemsState = UsedItemsState.get(server);
 
-            if (UsedItemsHandler.getUsedItems().contains(itemUUID)) return ActionResult.PASS;
-            UsedItemsHandler.getUsedItems().add(itemUUID);
+        if (!usedItemsState.isCasted(itemUUID)) {
+            usedItemsState.markCasted(itemUUID);
+
+            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
+            usedItemsState.markUsed(itemUUID);
 
             int amount = nbt.getInt("pig_amount").orElse(ConfigHandler.getConfig().pigAmount);
             if (amount <= 0) amount = ConfigHandler.getConfig().pigAmount;
@@ -66,29 +72,29 @@ public final class CrashPig {
             int y = nbt.getInt("y").orElse(player.getBlockY());
             int z = nbt.getInt("z").orElse(player.getBlockZ());
 
-            ServerWorld world = player.getEntityWorld();
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
 
             // getting target world
-            ServerWorld targetWorld;
+            ServerWorld targetWorld = null;
             String targetWorldKeyString = nbt.getString("dim", null);
-            if (targetWorldKeyString != null && world.getServer() != null) {
+            if (targetWorldKeyString != null) {
                 RegistryKey<World> key = RegistryKey.of(
                         RegistryKeys.WORLD,
                         Identifier.of(targetWorldKeyString)
                 );
-                targetWorld = world.getServer().getWorld(key);
-            } else targetWorld = world;
+                targetWorld = server.getWorld(key);
+            }
+            final ServerWorld finalWorld = targetWorld == null ? world : targetWorld;
 
-            world.getServer().execute(() -> (new Timer()).schedule(new TimerTask() {
+            server.execute(() -> (new Timer()).schedule(new TimerTask() {
                 @Override
                 public void run() {
-                    world.getServer().execute(() -> spawn(targetWorld, x, y, z, finalAmount));
+                    server.execute(() -> spawn(finalWorld, x, y, z, finalAmount));
                 }
             }, delay));
             return ActionResult.PASS;
         } else {
-            UsedItemsHandler.getCastedFishingRods().remove(itemUUID);
+            usedItemsState.unmarkCasted(itemUUID);
             Betterosc.breakOrbitalCallItem(player, hand, stack);
             return ActionResult.SUCCESS;
         }

@@ -18,11 +18,10 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.ConfigHandler;
-import net.minheur.betterosc.UsedItemsHandler;
+import net.minheur.betterosc.UsedItemsState;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
-import org.slf4j.LoggerFactory;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -56,14 +55,17 @@ public final class BlueSkull {
         return create(null, null, null, null, null, null, null);
     }
 
-    public static ActionResult handle(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        if (!UsedItemsHandler.getCastedFishingRods().contains(itemUUID)) {
-            UsedItemsHandler.getCastedFishingRods().add(itemUUID);
+    public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
+        ServerWorld world = player.getEntityWorld();
+        MinecraftServer server = world.getServer();
+        if (server == null) return ActionResult.PASS;
+        UsedItemsState usedItemsState = UsedItemsState.get(server);
 
-            if (UsedItemsHandler.getUsedItems().contains(itemUUID)) return ActionResult.PASS;
-            UsedItemsHandler.getUsedItems().add(itemUUID);
+        if (!usedItemsState.isCasted(itemUUID)) {
+            usedItemsState.markCasted(itemUUID);
 
-            ServerWorld world = player.getEntityWorld();
+            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
+            usedItemsState.markUsed(itemUUID);
 
             ResultXZDim resultXZDim = getXZDim(nbt, world, player);
             if (resultXZDim.returnsPass()) return ActionResult.PASS;
@@ -77,9 +79,6 @@ public final class BlueSkull {
             int waves = nbt.getInt("waves").orElse(ConfigHandler.getConfig().defaultSkullWavesAmount);
             long waveDelay = (long) (nbt.getDouble("waveDelay").orElse(ConfigHandler.getConfig().defaultSkullWaveDelay) * 1000.0f);
 
-            MinecraftServer server = world.getServer();
-            if (server == null) return ActionResult.PASS;
-
             server.execute(() -> {
                 for (int wave = 0; wave < waves; wave++)
                     new Timer().schedule(new TimerTask() {
@@ -91,7 +90,7 @@ public final class BlueSkull {
             });
             return ActionResult.PASS;
         } else {
-            UsedItemsHandler.getCastedFishingRods().remove(itemUUID);
+            usedItemsState.unmarkCasted(itemUUID);
             Betterosc.breakOrbitalCallItem(player, hand, stack);
             return ActionResult.SUCCESS;
         }

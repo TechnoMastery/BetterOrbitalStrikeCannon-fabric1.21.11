@@ -6,6 +6,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -14,7 +15,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.ConfigHandler;
-import net.minheur.betterosc.UsedItemsHandler;
+import net.minheur.betterosc.UsedItemsState;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Timer;
@@ -37,15 +38,17 @@ public final class InstantCart {
         return stack;
     }
 
-    public static ActionResult handle(ServerPlayerEntity player, UUID itemUUID, Hand hand, ItemStack stack) {
-        if (!UsedItemsHandler.getCastedFishingRods().contains(itemUUID)) {
-            UsedItemsHandler.getCastedFishingRods().add(itemUUID);
+    public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, Hand hand, ItemStack stack) {
+        ServerWorld world = player.getEntityWorld();
+        MinecraftServer server = world.getServer();
+        if (server == null) return ActionResult.PASS;
+        UsedItemsState usedItemsState = UsedItemsState.get(server);
 
-            if (UsedItemsHandler.getUsedItems().contains(itemUUID)) return ActionResult.PASS;
-            UsedItemsHandler.getUsedItems().add(itemUUID);
+        if (!usedItemsState.isCasted(itemUUID)) {
+            usedItemsState.markCasted(itemUUID);
 
-            ServerWorld world = player.getEntityWorld();
-            if (world.getServer() == null) return ActionResult.PASS;
+            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
+            usedItemsState.markUsed(itemUUID);
 
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
             World targetWorld = player.getEntityWorld();
@@ -62,7 +65,7 @@ public final class InstantCart {
             return ActionResult.PASS;
 
         } else {
-            UsedItemsHandler.getCastedFishingRods().remove(itemUUID);
+            usedItemsState.unmarkCasted(itemUUID);
             Betterosc.breakOrbitalCallItem(player, hand, stack);
             return ActionResult.SUCCESS;
         }

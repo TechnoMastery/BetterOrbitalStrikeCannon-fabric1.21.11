@@ -7,6 +7,7 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -16,7 +17,7 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.ConfigHandler;
-import net.minheur.betterosc.UsedItemsHandler;
+import net.minheur.betterosc.UsedItemsState;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -49,8 +50,13 @@ public final class Railgun {
         return createStraight(null);
     }
 
-    public static ActionResult handle(ServerPlayerEntity player, UUID uuid, NbtCompound nbt, @NonNull ItemStack stack, Hand hand) {
-        UsedItemsHandler.getUsedItems().add(uuid);
+    public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID uuid, NbtCompound nbt, @NonNull ItemStack stack, Hand hand) {
+        ServerWorld world = player.getEntityWorld();
+        MinecraftServer server = world.getServer();
+        if (server == null) return ActionResult.PASS;
+        UsedItemsState usedItemsState = UsedItemsState.get(server);
+
+        usedItemsState.markUsed(uuid);
 
         ChargedProjectilesComponent charged = stack.get(DataComponentTypes.CHARGED_PROJECTILES);
         if (charged == null || charged.isEmpty()) return ActionResult.PASS;
@@ -63,15 +69,13 @@ public final class Railgun {
         HitResult result = player.raycast(10000.0F, 0.0F, false);
         if (result.getType() != HitResult.Type.BLOCK) return ActionResult.PASS;
 
-        ServerWorld serverWorld = player.getEntityWorld();
-
         Vec3d eyeCopy = player.getEyePos();
         Vec3d directionCopy = player.getRotationVec(1.0f);
 
         long delay = (long) (ConfigHandler.getConfig().railgunDelay * 1000.0f);
-        serverWorld.getServer().execute(() -> new Timer().schedule(new TimerTask() {
+        server.execute(() -> new Timer().schedule(new TimerTask() {
             public void run() {
-                serverWorld.getServer().execute(() -> fireStraight(player, eyeCopy, directionCopy, finalRadius));
+                server.execute(() -> fireStraight(player, eyeCopy, directionCopy, finalRadius));
             }
         }, delay));
 

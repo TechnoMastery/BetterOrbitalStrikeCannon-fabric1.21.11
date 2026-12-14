@@ -25,7 +25,6 @@ public final class Betterosc implements ModInitializer {
     @Override
     public void onInitialize() {
         ConfigHandler.load();
-        UsedItemsHandler.load();
 
         if (FabricLoader.getInstance().isModLoaded("craftbycommands")) isCommandCrafterModPresent.set(true);
 
@@ -37,7 +36,6 @@ public final class Betterosc implements ModInitializer {
         ExecutorHandler.registerUsage();
         ServerLifecycleEvents.BEFORE_SAVE.register((server, flush, force) -> {
             ConfigHandler.save();
-            UsedItemsHandler.save();
         });
 
         CommandRegister.register();
