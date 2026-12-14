@@ -121,7 +121,7 @@ public final class MafiaCommands {
         adminNode.addChild(literal("add").then(argument("players", EntityArgumentType.players()).executes(source -> {
             MinecraftServer server = getServer(source);
             if (server == null) return 0;
-            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "player");
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
             MafiaPlayersState state = MafiaPlayersState.get(server);
             int passed = 0, failed = 0;
             for (ServerPlayerEntity target : targets) if (state.addMafiaPlayer(target.getUuid())) {
@@ -140,7 +140,7 @@ public final class MafiaCommands {
         adminNode.addChild(literal("remove").then(argument("players", EntityArgumentType.players()).executes(source -> {
             MinecraftServer server = getServer(source);
             if (server == null) return 0;
-            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "player");
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
             MafiaPlayersState state = MafiaPlayersState.get(server);
             int passed = 0, already = 0, leaders = 0;
             for (ServerPlayerEntity target : targets) switch (state.removeMafiaPlayer(target.getUuid())) {
@@ -162,7 +162,7 @@ public final class MafiaCommands {
         adminNode.addChild(literal("unmarkLeader").then(argument("players", EntityArgumentType.players()).executes(source -> {
             MinecraftServer server = getServer(source);
             if (server == null) return 0;
-            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "player");
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
             MafiaPlayersState state = MafiaPlayersState.get(server);
             int passed = 0, failed = 0;
             for (ServerPlayerEntity target : targets) if (state.removeMafiaLeader(target.getUuid())) passed++; else failed++;
@@ -177,7 +177,7 @@ public final class MafiaCommands {
         adminNode.addChild(literal("markLeader").then(argument("players", EntityArgumentType.players()).executes(source -> {
             MinecraftServer server = getServer(source);
             if (server == null) return 0;
-            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "player");
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
             MafiaPlayersState state = MafiaPlayersState.get(server);
             int passed = 0, already = 0, notMafia = 0;
             for (ServerPlayerEntity target : targets) switch (state.addMafiaLeader(target.getUuid())) {
