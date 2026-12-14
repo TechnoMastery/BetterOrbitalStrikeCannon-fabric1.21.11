@@ -13,26 +13,27 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public final class MafiaPlayersState extends PersistentState {
     private static final String DATA_ID = "betterosc_mafia_players";
 
     // DATA
-    private final List<UUID> mafiaLeaders;
-    private final List<Invite> invites;
-    private final List<UUID> mafiaPlayers;
+    private final Set<UUID> mafiaLeaders;
+    private final Set<Invite> invites;
+    private final Set<UUID> mafiaPlayers;
 
     private static final Codec<MafiaPlayersState> CODEC =
             RecordCodecBuilder.create(instance -> instance.group(
-                    Codec.list(Uuids.CODEC)
+                    Uuids.CODEC.listOf().<Set<UUID>>xmap(HashSet::new, ArrayList::new)
                             .fieldOf("mafia_leaders")
                             .forGetter(state -> state.mafiaLeaders),
-                    Codec.list(Invite.CODEC)
+                    Invite.CODEC.listOf().<Set<Invite>>xmap(HashSet::new, ArrayList::new)
                             .fieldOf("invites")
                             .forGetter(state -> state.invites),
-                    Codec.list(Uuids.CODEC)
+                    Uuids.CODEC.listOf().<Set<UUID>>xmap(HashSet::new, ArrayList::new)
                             .fieldOf("mafia_players")
                             .forGetter(state -> state.mafiaPlayers)
             ).apply(instance, MafiaPlayersState::new));
@@ -41,12 +42,12 @@ public final class MafiaPlayersState extends PersistentState {
             new PersistentStateType<>(DATA_ID, MafiaPlayersState::new, CODEC, null);
 
     public MafiaPlayersState() {
-        this(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        this(new HashSet<>(), new HashSet<>(), new HashSet<>());
     }
-    public MafiaPlayersState(List<UUID> mafiaLeaders, List<Invite> invites, List<UUID> mafiaPlayers) {
-        this.mafiaLeaders = new ArrayList<>(mafiaLeaders);
-        this.invites = new ArrayList<>(invites);
-        this.mafiaPlayers = new ArrayList<>(mafiaPlayers);
+    public MafiaPlayersState(Set<UUID> mafiaLeaders, Set<Invite> invites, Set<UUID> mafiaPlayers) {
+        this.mafiaLeaders = new HashSet<>(mafiaLeaders);
+        this.invites = new HashSet<>(invites);
+        this.mafiaPlayers = new HashSet<>(mafiaPlayers);
     }
 
     public static MafiaPlayersState get(@NonNull MinecraftServer server) {
@@ -118,16 +119,16 @@ public final class MafiaPlayersState extends PersistentState {
 
     // full getters
     @Contract(pure = true)
-    public @NonNull @Unmodifiable List<UUID> getMafiaPlayers() {
-        return List.copyOf(mafiaPlayers);
+    public @NonNull @Unmodifiable Set<UUID> getMafiaPlayers() {
+        return Set.copyOf(mafiaPlayers);
     }
     @Contract(pure = true)
-    public @NonNull @Unmodifiable List<Invite> getInvites() {
-        return List.copyOf(invites);
+    public @NonNull @Unmodifiable Set<Invite> getInvites() {
+        return Set.copyOf(invites);
     }
     @Contract(pure = true)
-    public @NonNull @Unmodifiable List<UUID> getLeaders() {
-        return List.copyOf(mafiaLeaders);
+    public @NonNull @Unmodifiable Set<UUID> getLeaders() {
+        return Set.copyOf(mafiaLeaders);
     }
 
     public enum ChangeResult {
