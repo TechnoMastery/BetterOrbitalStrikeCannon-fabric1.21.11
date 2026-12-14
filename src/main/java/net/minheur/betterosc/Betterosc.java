@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
+import net.minheur.betterosc.mafia.MafiaCommands;
 import net.minheur.betterosc.plugin.DefaultRecipesHandler;
 import net.minheur.betterosc.plugin.CommandCrafterPlugin;
 import org.jspecify.annotations.NonNull;
@@ -40,6 +41,7 @@ public final class Betterosc implements ModInitializer {
         });
 
         CommandRegister.register();
+        MafiaCommands.register();
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (!server.getPlayerManager().isOperator(handler.player.getPlayerConfigEntry()) || !ConfigHandler.getConfig().displayWelcomeMessage)
