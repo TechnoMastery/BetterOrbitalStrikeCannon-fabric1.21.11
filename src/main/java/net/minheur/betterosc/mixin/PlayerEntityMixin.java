@@ -30,6 +30,14 @@ public abstract class PlayerEntityMixin {
         if (server == null) return;
         MafiaPlayersState state = MafiaPlayersState.get(server);
 
+        // check if already dead
+        if (state.shallDie(uuid)) {
+            if (!player.isAlive()) return; // still cannot die...
+            player.damage(serverWorld, serverWorld.getDamageSources().outOfWorld(), 10000f); // kill
+            state.unflagDeath(uuid); // mark as can live
+            return; // pass everything else - we know it isn't affected this round
+        }
+
         // check if mafia
         if (!state.isMafiaPlayer(uuid)) return;
         // check invis status
@@ -46,7 +54,7 @@ public abstract class PlayerEntityMixin {
                 server.execute(() -> {
                     if (player.isAlive())
                         player.damage(serverWorld, serverWorld.getDamageSources().outOfWorld(), 10000f);
-                    // todo: kill on login
+                    else state.flagDeath(uuid);
                 });
             }
         }, 1000);
