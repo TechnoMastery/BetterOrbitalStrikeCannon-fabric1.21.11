@@ -6,6 +6,7 @@ import net.minecraft.entity.TntEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -15,7 +16,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.ConfigHandler;
-import net.minheur.betterosc.UsedItemsHandler;
+import net.minheur.betterosc.UsedItemsState;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -46,15 +47,17 @@ public final class ConcentratedShot {
         return create(null, null, amount, null);
     }
 
-    public static ActionResult handle(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        if (!UsedItemsHandler.getCastedFishingRods().contains(itemUUID)) {
-            UsedItemsHandler.getCastedFishingRods().add(itemUUID);
+    public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
+        ServerWorld world = player.getEntityWorld();
+        MinecraftServer server = world.getServer();
+        if (server == null) return ActionResult.PASS;
+        UsedItemsState usedItemsState = UsedItemsState.get(server);
 
-            if (UsedItemsHandler.getUsedItems().contains(itemUUID)) return ActionResult.PASS;
-            UsedItemsHandler.getUsedItems().add(itemUUID);
+        if (!usedItemsState.isCasted(itemUUID)) {
+            usedItemsState.markCasted(itemUUID);
 
-            ServerWorld world = player.getEntityWorld();
-            if (world.getServer() == null) return ActionResult.PASS;
+            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
+            usedItemsState.markUsed(itemUUID);
 
             ResultXZDim resultXZDim = getXZDim(nbt, world, player);
             if (resultXZDim.returnsPass()) return ActionResult.PASS;
@@ -68,18 +71,17 @@ public final class ConcentratedShot {
 
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
 
-            world.getServer().execute(() -> new Timer().schedule(new TimerTask() {
+            server.execute(() -> new Timer().schedule(new TimerTask() {
                 @Override
                 public void run() {
-                    assert world.getServer() != null;
-                    world.getServer().execute(() -> spawn(targetWorld, x, y, z, tntAmount));
+                    server.execute(() -> spawn(targetWorld, x, y, z, tntAmount));
                 }
             }, delay));
 
             return ActionResult.PASS;
 
         } else {
-            UsedItemsHandler.getCastedFishingRods().remove(itemUUID);
+            usedItemsState.unmarkCasted(itemUUID);
             Betterosc.breakOrbitalCallItem(player, hand, stack);
             return ActionResult.SUCCESS;
         }

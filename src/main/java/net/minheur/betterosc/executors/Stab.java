@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -19,7 +20,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.ConfigHandler;
-import net.minheur.betterosc.UsedItemsHandler;
+import net.minheur.betterosc.UsedItemsState;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -49,14 +50,17 @@ public final class Stab {
         return create(null, null, null);
     }
 
-    public static ActionResult handle(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        if (!UsedItemsHandler.getCastedFishingRods().contains(itemUUID)) {
-            UsedItemsHandler.getCastedFishingRods().add(itemUUID);
+    public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
+        ServerWorld world = player.getEntityWorld();
+        MinecraftServer server = world.getServer();
+        if (server == null) return ActionResult.PASS;
+        UsedItemsState usedItemsState = UsedItemsState.get(server);
 
-            if (UsedItemsHandler.getUsedItems().contains(itemUUID)) return ActionResult.PASS;
-            UsedItemsHandler.getUsedItems().add(itemUUID);
+        if (!usedItemsState.isCasted(itemUUID)) {
+            usedItemsState.markCasted(itemUUID);
 
-            ServerWorld world = player.getEntityWorld();
+            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
+            usedItemsState.markUsed(itemUUID);
 
             int x, z;
             ServerWorld targetWorld;
@@ -70,7 +74,7 @@ public final class Stab {
                         RegistryKeys.WORLD,
                         Identifier.of(targetWorldKeyString)
                 );
-                targetWorld = world.getServer().getWorld(key);
+                targetWorld = server.getWorld(key);
             } else {
                 HitResult hitResult = player.raycast(500.0f, 0.0f, false);
                 if (hitResult.getType() != HitResult.Type.BLOCK) return ActionResult.PASS;
@@ -80,20 +84,21 @@ public final class Stab {
                 z = hitBlock.getZ();
                 targetWorld = world;
             }
+            final ServerWorld finalWorld = targetWorld == null ? world : targetWorld;
 
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
 
-            world.getServer().execute(() -> new Timer().schedule(new TimerTask() {
+            server.execute(() -> new Timer().schedule(new TimerTask() {
                 @Override
                 public void run() {
-                    world.getServer().execute(() -> spawn(targetWorld, x, z));
+                    server.execute(() -> spawn(finalWorld, x, z));
                 }
             }, delay));
 
             return ActionResult.PASS;
 
         } else {
-            UsedItemsHandler.getCastedFishingRods().remove(itemUUID);
+            usedItemsState.unmarkCasted(itemUUID);
             Betterosc.breakOrbitalCallItem(player, hand, stack);
             return ActionResult.SUCCESS;
         }

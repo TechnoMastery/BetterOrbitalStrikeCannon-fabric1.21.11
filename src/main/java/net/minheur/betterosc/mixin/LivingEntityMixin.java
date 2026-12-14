@@ -15,7 +15,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
-import net.minheur.betterosc.UsedItemsHandler;
+import net.minheur.betterosc.UsedItemsState;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -50,6 +50,12 @@ public abstract class LivingEntityMixin {
             CallbackInfoReturnable<Boolean> cir,
             ItemStack totemStack
     ) {
+        if (getEntity() == null || getEntity().getEntityWorld() == null) return;
+        ServerWorld world = (ServerWorld) getEntity().getEntityWorld();
+        MinecraftServer server = world.getServer();
+        if (server == null) return;
+        UsedItemsState usedItemsState = UsedItemsState.get(server);
+
         NbtComponent compo = totemStack.get(DataComponentTypes.CUSTOM_DATA);
         if (compo == null) return;
         NbtCompound nbt = compo.copyNbt();
@@ -58,8 +64,8 @@ public abstract class LivingEntityMixin {
         if (uuidString == null) return;
         UUID uuid = UUID.fromString(uuidString);
 
-        if (UsedItemsHandler.getUsedItems().contains(uuid)) return;
-        UsedItemsHandler.getUsedItems().add(uuid);
+        if (usedItemsState.isUsed(uuid)) return;
+        usedItemsState.markUsed(uuid);
 
         Integer x = nbt.getInt("x").orElse(null);
         Integer y = nbt.getInt("y").orElse(null);
@@ -67,11 +73,6 @@ public abstract class LivingEntityMixin {
         String targetWorldSt = nbt.getString("dim", null);
 
         if (x == null || y == null || z == null || targetWorldSt == null) return;
-
-        if (getEntity() == null || getEntity().getEntityWorld() == null) return;
-        ServerWorld world = (ServerWorld) getEntity().getEntityWorld();
-        MinecraftServer server = world.getServer();
-        if (server == null) return;
 
         RegistryKey<World> worldKey = RegistryKey.of(RegistryKeys.WORLD, Identifier.of(targetWorldSt));
         ServerWorld targetWorld = server.getWorld(worldKey);
