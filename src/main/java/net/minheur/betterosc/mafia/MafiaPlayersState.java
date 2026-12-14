@@ -24,6 +24,7 @@ public final class MafiaPlayersState extends PersistentState {
     private final Set<UUID> mafiaLeaders;
     private final Set<Invite> invites;
     private final Set<UUID> mafiaPlayers;
+    private final Set<UUID> shallDie;
 
     private static final Codec<MafiaPlayersState> CODEC =
             RecordCodecBuilder.create(instance -> instance.group(
@@ -35,19 +36,23 @@ public final class MafiaPlayersState extends PersistentState {
                             .forGetter(state -> state.invites),
                     Uuids.CODEC.listOf().<Set<UUID>>xmap(HashSet::new, ArrayList::new)
                             .fieldOf("mafia_players")
-                            .forGetter(state -> state.mafiaPlayers)
+                            .forGetter(state -> state.mafiaPlayers),
+                    Uuids.CODEC.listOf().<Set<UUID>>xmap(HashSet::new, ArrayList::new)
+                            .fieldOf("shall_die")
+                            .forGetter(state -> state.shallDie)
             ).apply(instance, MafiaPlayersState::new));
 
     private static final PersistentStateType<MafiaPlayersState> TYPE =
             new PersistentStateType<>(DATA_ID, MafiaPlayersState::new, CODEC, null);
 
     public MafiaPlayersState() {
-        this(new HashSet<>(), new HashSet<>(), new HashSet<>());
+        this(new HashSet<>(), new HashSet<>(), new HashSet<>(),  new HashSet<>());
     }
-    public MafiaPlayersState(Set<UUID> mafiaLeaders, Set<Invite> invites, Set<UUID> mafiaPlayers) {
+    public MafiaPlayersState(Set<UUID> mafiaLeaders, Set<Invite> invites, Set<UUID> mafiaPlayers, Set<UUID> shallDie) {
         this.mafiaLeaders = new HashSet<>(mafiaLeaders);
         this.invites = new HashSet<>(invites);
         this.mafiaPlayers = new HashSet<>(mafiaPlayers);
+        this.shallDie = new HashSet<>(shallDie);
     }
 
     public static MafiaPlayersState get(@NonNull MinecraftServer server) {
@@ -115,6 +120,22 @@ public final class MafiaPlayersState extends PersistentState {
     public @Nullable UUID getInviter(UUID invited) {
         for (Invite i : invites) if (i.invited.equals(invited)) return i.inviter;
         return null;
+    }
+
+    public boolean flagDeath(UUID uuid) {
+        if (shallDie.add(uuid)) {
+            markDirty();
+            return true;
+        } else return false;
+    }
+    public boolean unflagDeath(UUID uuid) {
+        if (shallDie.remove(uuid)) {
+            markDirty();
+            return true;
+        } else return false;
+    }
+    public boolean shallDie(UUID uuid) {
+        return shallDie.contains(uuid);
     }
 
     // full getters
