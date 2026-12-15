@@ -3,9 +3,11 @@ package net.minheur.betterosc.mixin;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 import net.minheur.betterosc.mafia.MafiaPlayersState;
+import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,7 +35,8 @@ public abstract class PlayerEntityMixin {
         // check if already dead
         if (state.shallDie(uuid)) {
             if (!player.isAlive()) return; // still cannot die...
-            player.damage(serverWorld, serverWorld.getDamageSources().outOfWorld(), 10000f); // kill
+            if (!player.damage(serverWorld, serverWorld.getDamageSources().outOfWorld(), 10000f)) // kill
+                return; // if damage could not be applied, skip until so this repeats till can die
             state.unflagDeath(uuid); // mark as can live
             return; // pass everything else - we know it isn't affected this round
         }
@@ -52,8 +55,9 @@ public abstract class PlayerEntityMixin {
             @Override
             public void run() {
                 server.execute(() -> {
-                    if (player.isAlive())
-                        player.damage(serverWorld, serverWorld.getDamageSources().outOfWorld(), 10000f);
+                    ServerPlayerEntity current = server.getPlayerManager().getPlayer(uuid);
+                    if (current == null || current != player) state.flagDeath(uuid);
+                    else if (player.isAlive()) player.damage(serverWorld, serverWorld.getDamageSources().outOfWorld(), 10000f);
                     else state.flagDeath(uuid);
                 });
             }
