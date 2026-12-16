@@ -63,6 +63,7 @@ public final class CrashPig {
 
             if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
             usedItemsState.markUsed(itemUUID);
+            if (!BetterOscConfig.allowPig.get()) return ActionResult.PASS;
 
             int amount = nbt.getInt("pig_amount").orElse(BetterOscConfig.pigAmount.get());
             if (amount <= 0) amount = BetterOscConfig.pigAmount.get();

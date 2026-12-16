@@ -27,6 +27,7 @@ public final class BetterOscConfig {
     public static IConfigEntry<Integer> nukeRingAmount;
 
     public static IConfigEntry<Integer> pigAmount;
+    public static IConfigEntry<Boolean> allowPig;
 
     public static IConfigEntry<Integer> concentratedTntAmount;
 
@@ -69,6 +70,8 @@ public final class BetterOscConfig {
 
         pigAmount = builder.defineInteger("pig-amount", 5000)
                 .withComments(true, "The amount of pigs sent in the crash pig");
+        allowPig = builder.defineBoolean("allow-pig", true)
+                .withComments(true, "If false, the crash pig rods will do nothing.");
 
         concentratedTntAmount = builder.defineInteger("concentrated-tnts", 50)
                 .withComments(true, "The default amount of TNTs in the concentrated shot");
