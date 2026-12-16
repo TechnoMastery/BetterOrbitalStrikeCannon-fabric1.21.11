@@ -23,8 +23,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
@@ -101,7 +101,7 @@ public final class TpStasis {
 
             Integer finalX = x, finalY = y, finalZ = z;
 
-            long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
+            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
             server.execute(() -> new Timer().schedule(new TimerTask() {
                 @Override
                 public void run() {

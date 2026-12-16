@@ -14,8 +14,8 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Timer;
@@ -50,7 +50,7 @@ public final class InstantCart {
             if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
             usedItemsState.markUsed(itemUUID);
 
-            long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
+            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
             World targetWorld = player.getEntityWorld();
             double x = player.getX(), y = player.getY() +1, z = player.getZ();
 

@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
+import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.mafia.MafiaCommands;
 import net.minheur.betterosc.plugin.DefaultRecipesHandler;
 import net.minheur.betterosc.plugin.CommandCrafterPlugin;
@@ -24,7 +25,7 @@ public final class Betterosc implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ConfigHandler.load();
+        BetterOscConfig.init();
 
         if (FabricLoader.getInstance().isModLoaded("craftbycommands")) isCommandCrafterModPresent.set(true);
 
@@ -34,15 +35,12 @@ public final class Betterosc implements ModInitializer {
         }
 
         ExecutorHandler.registerUsage();
-        ServerLifecycleEvents.BEFORE_SAVE.register((server, flush, force) -> {
-            ConfigHandler.save();
-        });
 
         CommandRegister.register();
         MafiaCommands.register();
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (!server.getPlayerManager().isOperator(handler.player.getPlayerConfigEntry()) || !ConfigHandler.getConfig().displayWelcomeMessage)
+            if (!server.getPlayerManager().isOperator(handler.player.getPlayerConfigEntry()) || !BetterOscConfig.displayWelcomeMessage.get())
                 return; // no message
             // else send message depending on installed mods:
             ServerPlayerEntity player = handler.player;

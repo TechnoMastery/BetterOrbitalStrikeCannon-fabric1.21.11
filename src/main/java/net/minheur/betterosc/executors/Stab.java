@@ -19,8 +19,8 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -86,7 +86,7 @@ public final class Stab {
             }
             final ServerWorld finalWorld = targetWorld == null ? world : targetWorld;
 
-            long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
+            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
             server.execute(() -> new Timer().schedule(new TimerTask() {
                 @Override

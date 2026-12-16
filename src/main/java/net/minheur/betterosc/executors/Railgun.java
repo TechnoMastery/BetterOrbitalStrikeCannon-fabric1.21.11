@@ -16,8 +16,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -41,7 +41,7 @@ public final class Railgun {
         NbtCompound nbt = new NbtCompound();
         nbt.putString("uuid", UUID.randomUUID().toString());
         nbt.putString("oc_type", TYPE_STRAIGHT);
-        nbt.putDouble("radius", radius == null ? ConfigHandler.getConfig().railgunSpreadRadius : radius);
+        nbt.putDouble("radius", radius == null ? BetterOscConfig.railgunSpreadRadius.get() : radius);
 
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         return stack;
@@ -72,7 +72,7 @@ public final class Railgun {
         Vec3d eyeCopy = player.getEyePos();
         Vec3d directionCopy = player.getRotationVec(1.0f);
 
-        long delay = (long) (ConfigHandler.getConfig().railgunDelay * 1000.0f);
+        long delay = (long) (BetterOscConfig.railgunDelay.get() * 1000.0f);
         server.execute(() -> new Timer().schedule(new TimerTask() {
             public void run() {
                 server.execute(() -> fireStraight(player, eyeCopy, directionCopy, finalRadius));
@@ -87,7 +87,7 @@ public final class Railgun {
 
     public static void fireStraight(@NonNull ServerPlayerEntity player, Vec3d playerEye, Vec3d direction, double spreadRadius) {
         ServerWorld world = player.getEntityWorld();
-        double velocity = ConfigHandler.getConfig().railgunArrowVelocity;
+        double velocity = BetterOscConfig.railgunArrowVelocity.get();
 
         for (int i = 0; i < 45; i++) {
             double offsetX = (random.nextDouble() - 0.5f) * spreadRadius * 2.0f;
