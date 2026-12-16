@@ -7,6 +7,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
@@ -25,6 +26,7 @@ public final class MafiaPlayersState extends PersistentState {
     private final Set<Invite> invites;
     private final Set<UUID> mafiaPlayers;
     private final Set<UUID> shallDie;
+    private final Set<UUID> immune;
 
     private static final Codec<MafiaPlayersState> CODEC =
             RecordCodecBuilder.create(instance -> instance.group(
@@ -39,20 +41,24 @@ public final class MafiaPlayersState extends PersistentState {
                             .forGetter(state -> state.mafiaPlayers),
                     Uuids.CODEC.listOf().<Set<UUID>>xmap(HashSet::new, ArrayList::new)
                             .fieldOf("shall_die")
-                            .forGetter(state -> state.shallDie)
+                            .forGetter(state -> state.shallDie),
+                    Uuids.CODEC.listOf().<Set<UUID>>xmap(HashSet::new, ArrayList::new)
+                            .fieldOf("immune")
+                            .forGetter(state -> state.immune)
             ).apply(instance, MafiaPlayersState::new));
 
     private static final PersistentStateType<MafiaPlayersState> TYPE =
             new PersistentStateType<>(DATA_ID, MafiaPlayersState::new, CODEC, null);
 
     public MafiaPlayersState() {
-        this(new HashSet<>(), new HashSet<>(), new HashSet<>(),  new HashSet<>());
+        this(new HashSet<>(), new HashSet<>(), new HashSet<>(),  new HashSet<>(), new HashSet<>());
     }
-    public MafiaPlayersState(Set<UUID> mafiaLeaders, Set<Invite> invites, Set<UUID> mafiaPlayers, Set<UUID> shallDie) {
+    public MafiaPlayersState(Set<UUID> mafiaLeaders, Set<Invite> invites, Set<UUID> mafiaPlayers, Set<UUID> shallDie, Set<UUID> immune) {
         this.mafiaLeaders = new HashSet<>(mafiaLeaders);
         this.invites = new HashSet<>(invites);
         this.mafiaPlayers = new HashSet<>(mafiaPlayers);
         this.shallDie = new HashSet<>(shallDie);
+        this.immune = new HashSet<>(immune);
     }
 
     public static MafiaPlayersState get(@NonNull MinecraftServer server) {
@@ -138,6 +144,25 @@ public final class MafiaPlayersState extends PersistentState {
         return shallDie.contains(uuid);
     }
 
+    public ChangeResult immune(UUID uuid) {
+        if (!mafiaPlayers.contains(uuid)) return ChangeResult.NOT_MAFIA;
+        if (BetterOscConfig.immuneMafiaLeaders.get() && mafiaLeaders.contains(uuid)) return ChangeResult.LEADER;
+        if (immune.add(uuid)) {
+            markDirty();
+            return ChangeResult.SUCCESS;
+        } else return ChangeResult.ALREADY;
+    }
+    public ChangeResult unimmune(UUID uuid) {
+        if (!mafiaPlayers.contains(uuid)) return ChangeResult.NOT_MAFIA;
+        if (immune.remove(uuid)) {
+            markDirty();
+            return ChangeResult.SUCCESS;
+        } else return ChangeResult.ALREADY;
+    }
+    public boolean isImmune(UUID uuid) {
+        return immune.contains(uuid);
+    }
+
     // full getters
     @Contract(pure = true)
     public @NonNull @Unmodifiable Set<UUID> getMafiaPlayers() {
@@ -150,6 +175,10 @@ public final class MafiaPlayersState extends PersistentState {
     @Contract(pure = true)
     public @NonNull @Unmodifiable Set<UUID> getLeaders() {
         return Set.copyOf(mafiaLeaders);
+    }
+    @Contract(pure = true)
+    public @NonNull @Unmodifiable Set<UUID> getImmune() {
+        return Set.copyOf(immune);
     }
 
     public enum ChangeResult {
