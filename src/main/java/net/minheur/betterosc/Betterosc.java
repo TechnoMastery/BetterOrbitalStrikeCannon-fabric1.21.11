@@ -40,7 +40,8 @@ public final class Betterosc implements ModInitializer {
         MafiaCommands.register();
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (!server.getPlayerManager().isOperator(handler.player.getPlayerConfigEntry()) || !BetterOscConfig.displayWelcomeMessage.get())
+            if (!BetterOscConfig.displayWelcomeMessage.get()
+                    || (!server.isSingleplayer() && !server.getPlayerManager().isOperator(handler.player.getPlayerConfigEntry())))
                 return; // no message
             // else send message depending on installed mods:
             ServerPlayerEntity player = handler.player;
