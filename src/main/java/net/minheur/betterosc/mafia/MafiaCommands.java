@@ -224,6 +224,46 @@ public final class MafiaCommands {
         // invites
         adminNode.addChild(inviteCommand.build());
         adminNode.addChild(removeInviteCommand.build());
+        // immune
+        adminNode.addChild(literal("immune").then(argument("players", EntityArgumentType.players()).executes(source -> {
+            MinecraftServer server = getServer(source);
+            if (server == null) return 0;
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
+            MafiaPlayersState state = MafiaPlayersState.get(server);
+            int passed = 0, failed = 0;
+            for (ServerPlayerEntity target : targets) {
+                MafiaPlayersState.ChangeResult result = state.immune(target.getUuid());
+                if (result == MafiaPlayersState.ChangeResult.SUCCESS) {
+                    target.sendMessage(Text.literal("You are immune in the Invis Mafia."));
+                    passed++;
+                } else failed++;
+            }
+            final int finalPassed = passed, finalFailed = failed;
+            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
+                            .append(Text.literal(finalPassed + " players now immune in the Mafia").formatted(Formatting.GREEN))
+                            .append(Text.literal(" and "))
+                            .append(Text.literal(finalFailed + " players could not be marked immune in the Mafia.").formatted(Formatting.RED)),
+                    passed > 0);
+            return 1;
+        })).build());
+        adminNode.addChild(literal("unimmune").then(argument("players", EntityArgumentType.players()).executes(source -> {
+            MinecraftServer server = getServer(source);
+            if (server == null) return 0;
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
+            MafiaPlayersState state = MafiaPlayersState.get(server);
+            int passed = 0, failed = 0;
+            for (ServerPlayerEntity target : targets) if (state.unimmune(target.getUuid()) == MafiaPlayersState.ChangeResult.SUCCESS) {
+                target.sendMessage(Text.literal("You are not immune in the Invis Mafia anymore."));
+                passed++;
+            } else failed++;
+            final int finalPassed = passed, finalFailed = failed;
+            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
+                            .append(Text.literal(finalPassed + " players removed as immune in from the Mafia").formatted(Formatting.GREEN))
+                            .append(Text.literal(" and "))
+                            .append(Text.literal(finalFailed + " platers could not be unmarked.").formatted(Formatting.RED)),
+                    passed > 0);
+            return 1;
+        })).build());
     }
 
     private static boolean isLeader(@NonNull ServerCommandSource source) {

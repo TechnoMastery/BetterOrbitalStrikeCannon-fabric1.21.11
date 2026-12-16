@@ -6,6 +6,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
+import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.mafia.MafiaPlayersState;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
@@ -45,22 +46,37 @@ public abstract class PlayerEntityMixin {
         if (!state.isMafiaPlayer(uuid)) return;
         // check invis status
         if (player.hasStatusEffect(StatusEffects.INVISIBILITY)) return;
-        // mafia player + no invis : kill
-        player.requestTeleport(player.getX(), -70, player.getZ());
+        // check if immune
+        if (BetterOscConfig.immuneMafiaLeaders.get() && state.isMafiaLeader(uuid)) return;
+        if (state.isImmune(uuid)) return;
+        // mafia player + no invis
         // remove from mafia (not tp loop, already doomed)
         if (state.isMafiaLeader(uuid)) state.removeMafiaLeader(uuid); // check leader
         state.removeMafiaPlayer(uuid);
+        // kill
+        new Timer().schedule(new TimerTask() {
+            @Override
+            public void run() {
+                ServerPlayerEntity current = server.getPlayerManager().getPlayer(uuid);
+                if (current == null || current != player) {
+                    state.flagDeath(uuid);
+                    return;
+                }
+                server.execute(() -> player.requestTeleport(player.getX(), -70, player.getZ()));
+            }
+        }, 5000);
         // kill him a second later
         new Timer().schedule(new TimerTask() {
             @Override
             public void run() {
                 server.execute(() -> {
+                    if (state.shallDie(uuid)) return; // already logged out
                     ServerPlayerEntity current = server.getPlayerManager().getPlayer(uuid);
                     if (current == null || current != player) state.flagDeath(uuid);
                     else if (player.isAlive()) player.damage(serverWorld, serverWorld.getDamageSources().outOfWorld(), 10000f);
                     else state.flagDeath(uuid);
                 });
             }
-        }, 1000);
+        }, 7000);
     }
 }

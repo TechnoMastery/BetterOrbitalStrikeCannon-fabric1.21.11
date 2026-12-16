@@ -38,6 +38,7 @@ public final class BetterOscConfig {
 
     // === MAFIA ===
     public static IConfigEntry<Boolean> mafiaLeadersTagLeaders;
+    public static IConfigEntry<Boolean> immuneMafiaLeaders;
 
     public static void init() {
         ConfigBuilder builder = new ConfigBuilder(Betterosc.MODID, "osc-config", ConfigExtension.YAML, ConfigType.COMMON);
@@ -87,6 +88,8 @@ public final class BetterOscConfig {
 
         mafiaLeadersTagLeaders = builder.defineBoolean("mafia-leaders-to-leaders", false)
                 .withComments(true, "Set to true if you wand to allow mafia leaders to tag other players as leaders.");
+        immuneMafiaLeaders = builder.defineBoolean("immune-mafia-leaders", true)
+                .withComments(true, "Weather the mafia leaders are immune to the invis death");
 
         // ---
         config = builder.build();
