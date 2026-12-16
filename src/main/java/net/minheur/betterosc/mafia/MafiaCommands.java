@@ -11,6 +11,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minheur.betterosc.CommandRegister;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -166,8 +167,14 @@ public final class MafiaCommands {
         }).build());
     }
     private static void registerLeader(@NonNull LiteralCommandNode<ServerCommandSource> leaderNode) {
+        // invites
         leaderNode.addChild(inviteCommand.build());
         leaderNode.addChild(removeInviteCommand.build());
+        // leaders
+        if (BetterOscConfig.mafiaLeadersTagLeaders.get()) {
+            leaderNode.addChild(markLeader.build());
+            leaderNode.addChild(unmarkLeader.build());
+        }
     }
     private static void registerAdmin(@NonNull LiteralCommandNode<ServerCommandSource> adminNode) {
         // add / remove mafia players
