@@ -48,7 +48,7 @@ crash_reports/
 
 # mc runtime generated
 saves/
-config/
+/config/
 
 # compiled / packaged artifacts
 *.jar
