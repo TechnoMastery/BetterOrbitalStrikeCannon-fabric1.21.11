@@ -12,9 +12,9 @@ public final class BetterOscConfig {
 
     // actual entries
     public static IConfigEntry<Boolean> displayWelcomeMessage;
+    // === OSC ===
     public static IConfigEntry<Double> rodCastDelay;
 
-    // railgun
     public static IConfigEntry<Double> railgunDelay;
     public static IConfigEntry<Double> railgunArrowVelocity;
     public static IConfigEntry<Double> railgunSpreadRadius;
@@ -35,6 +35,9 @@ public final class BetterOscConfig {
     public static IConfigEntry<Float> witherSkullRandomOffset;
     public static IConfigEntry<Double> witherWaveDelay;
     public static IConfigEntry<Integer> witherWavesAmount;
+
+    // === MAFIA ===
+    public static IConfigEntry<Boolean> mafiaLeadersTagLeaders;
 
     public static void init() {
         ConfigBuilder builder = new ConfigBuilder(Betterosc.MODID, "osc-config", ConfigExtension.YAML, ConfigType.COMMON);
@@ -81,6 +84,9 @@ public final class BetterOscConfig {
                 .withComments(true, "The time, in seconds, between two wither waves");
         witherWavesAmount = builder.defineInteger("wither-waves-amount", 1)
                 .withComments(true, "The default amount of waves in a payload.");
+
+        mafiaLeadersTagLeaders = builder.defineBoolean("mafia-leaders-to-leaders", false)
+                .withComments(true, "Set to true if you wand to allow mafia leaders to tag other players as leaders.");
 
         // ---
         config = builder.build();
