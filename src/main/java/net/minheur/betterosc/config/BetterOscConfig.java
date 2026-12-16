@@ -7,7 +7,7 @@ import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
 import com.daqem.yamlconfig.impl.config.ConfigBuilder;
 import net.minheur.betterosc.Betterosc;
 
-public class BetterOscConfig {
+public final class BetterOscConfig {
     public static IConfig config;
 
     // actual entries
