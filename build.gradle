@@ -23,6 +23,19 @@ loom {
 
 
 repositories {
+    // modrinth
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+
     def githubMaven = { String repo ->
         maven {
             url = uri("https://maven.pkg.github.com/$repo")
@@ -47,6 +60,9 @@ dependencies {
 
     modCompileOnly("net.minheur:itemtanks:1.3")
     modImplementation("net.minheur:commandcrafter:1.3")
+
+    modImplementation("maven.modrinth:L1FFB418:jvDLVxWH") // YAML config
+    modImplementation("maven.modrinth:AOEDs9Al:5cv4tLxe") // UI Lib (for YAML config)
 
 }
 
