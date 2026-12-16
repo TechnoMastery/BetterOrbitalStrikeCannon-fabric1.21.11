@@ -25,7 +25,8 @@
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
-    "minecraft": "${minecraft_version}"
+    "minecraft": "${minecraft_version}",
+    "yamlconfig": ">=19.1.2"
   },
   "suggests": {
     "itemtanks": "*",
