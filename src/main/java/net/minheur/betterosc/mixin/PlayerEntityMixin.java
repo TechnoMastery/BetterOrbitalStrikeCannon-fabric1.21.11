@@ -64,7 +64,7 @@ public abstract class PlayerEntityMixin {
                 }
                 server.execute(() -> player.requestTeleport(player.getX(), -70, player.getZ()));
             }
-        }, 1000);
+        }, 5000);
         // kill him a second later
         new Timer().schedule(new TimerTask() {
             @Override
@@ -77,6 +77,6 @@ public abstract class PlayerEntityMixin {
                     else state.flagDeath(uuid);
                 });
             }
-        }, 2000);
+        }, 7000);
     }
 }
