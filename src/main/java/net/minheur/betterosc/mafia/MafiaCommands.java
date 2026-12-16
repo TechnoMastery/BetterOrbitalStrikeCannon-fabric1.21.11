@@ -1,5 +1,6 @@
 package net.minheur.betterosc.mafia;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -10,6 +11,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minheur.betterosc.CommandRegister;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -20,6 +22,12 @@ import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
 public final class MafiaCommands {
+    private static LiteralArgumentBuilder<ServerCommandSource> inviteCommand;
+    private static LiteralArgumentBuilder<ServerCommandSource> removeInviteCommand;
+
+    private static LiteralArgumentBuilder<ServerCommandSource> markLeader;
+    private static LiteralArgumentBuilder<ServerCommandSource> unmarkLeader;
+
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 
@@ -29,10 +37,101 @@ public final class MafiaCommands {
             main.addChild(admin);
             main.addChild(leader);
 
+            defInvites();
+            defLeaders();
+
             registerGlobal(main);
             registerLeader(leader);
             registerAdmin(admin);
         });
+    }
+
+    private static void defInvites() {
+        inviteCommand = literal("invite").then(argument("players", EntityArgumentType.players()).executes(source -> {
+            MinecraftServer server = getServer(source);
+            if (server == null) return 0;
+            MafiaPlayersState state = MafiaPlayersState.get(server);
+            assert source.getSource().getEntity() != null;
+            UUID inviter = source.getSource().getEntity().getUuid();
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
+            int passed = 0, member = 0, invited = 0;
+            for (ServerPlayerEntity target : targets) {
+                if (state.isMafiaPlayer(target.getUuid())) { member++; continue; }
+                if (state.isInvited(target.getUuid())) { invited++; continue; }
+                state.addInvite(target.getUuid(), inviter);
+                target.sendMessage(Text.literal("You were invited to the Invis Mafia. Do /invisMafia accept or /invisMafia decline"));
+                passed++;
+            }
+            final int finalPassed = passed, finalMembers = member, finalInvited = invited;
+            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
+                            .append(Text.literal(finalPassed + " players invited to the Mafia").formatted(Formatting.GREEN))
+                            .append(Text.literal(", "))
+                            .append(Text.literal(finalMembers + " players already in the Mafia").formatted(Formatting.RED))
+                            .append(Text.literal(" and "))
+                            .append(Text.literal(finalInvited + " players already invited to the Mafia.").formatted(Formatting.RED)),
+                    passed > 0);
+            return 1;
+        }));
+        removeInviteCommand = literal("removeInvite").then(argument("players", EntityArgumentType.players()).executes(source -> {
+            MinecraftServer server = getServer(source);
+            if (server == null) return 0;
+            MafiaPlayersState state = MafiaPlayersState.get(server);
+            assert source.getSource().getEntity() != null;
+            UUID player = source.getSource().getEntity().getUuid();
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
+            int passed = 0, failed = 0;
+            for (ServerPlayerEntity target : targets) {
+                UUID inviter = state.getInviter(target.getUuid());
+                if (inviter == null || !inviter.equals(player)) { failed++; continue; }
+                state.removeInvite(target.getUuid());
+                passed++;
+            }
+            final int finalPassed = passed, finalFailed = failed;
+            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
+                            .append(Text.literal(finalPassed + " invites removed").formatted(Formatting.GREEN))
+                            .append(Text.literal(" and "))
+                            .append(Text.literal(finalFailed + " players were not invited by you.").formatted(Formatting.RED)),
+                    passed > 0);
+            return 1;
+        }));
+    }
+    private static void defLeaders() {
+        markLeader = literal("markLeader").then(argument("players", EntityArgumentType.players()).executes(source -> {
+            MinecraftServer server = getServer(source);
+            if (server == null) return 0;
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
+            MafiaPlayersState state = MafiaPlayersState.get(server);
+            int passed = 0, already = 0, notMafia = 0;
+            for (ServerPlayerEntity target : targets) switch (state.addMafiaLeader(target.getUuid())) {
+                case SUCCESS -> passed++;
+                case ALREADY -> already++;
+                case NOT_MAFIA -> notMafia++;
+            }
+            final int finalPassed = passed, finalAlready = already, finalNotMafia = notMafia;
+            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
+                            .append(Text.literal(finalPassed + " players marked as leader of the Mafia").formatted(Formatting.GREEN))
+                            .append(Text.literal(", "))
+                            .append(Text.literal(finalAlready + " players were already leaders of the Mafia").formatted(Formatting.RED))
+                            .append(Text.literal(" and "))
+                            .append(Text.literal(finalNotMafia + " players were not in the Mafia (cannot add).").formatted(Formatting.RED)),
+                    passed > 0);
+            return 1;
+        }));
+        unmarkLeader = literal("unmarkLeader").then(argument("players", EntityArgumentType.players()).executes(source -> {
+            MinecraftServer server = getServer(source);
+            if (server == null) return 0;
+            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
+            MafiaPlayersState state = MafiaPlayersState.get(server);
+            int passed = 0, failed = 0;
+            for (ServerPlayerEntity target : targets) if (state.removeMafiaLeader(target.getUuid())) passed++; else failed++;
+            final int finalPassed = passed, finalFailed = failed;
+            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
+                            .append(Text.literal(finalPassed + " players unmarked as leaders of the Mafia").formatted(Formatting.GREEN))
+                            .append(Text.literal(" and "))
+                            .append(Text.literal(finalFailed + " players were not leaders of the Mafia.").formatted(Formatting.RED)),
+                    passed > 0);
+            return 1;
+        }));
     }
 
     private static void registerGlobal(@NonNull LiteralCommandNode<ServerCommandSource> main) {
@@ -68,53 +167,14 @@ public final class MafiaCommands {
         }).build());
     }
     private static void registerLeader(@NonNull LiteralCommandNode<ServerCommandSource> leaderNode) {
-        leaderNode.addChild(literal("invite").then(argument("players", EntityArgumentType.players()).executes(source -> {
-            MinecraftServer server = getServer(source);
-            if (server == null) return 0;
-            MafiaPlayersState state = MafiaPlayersState.get(server);
-            assert source.getSource().getEntity() != null;
-            UUID inviter = source.getSource().getEntity().getUuid();
-            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
-            int passed = 0, member = 0, invited = 0;
-            for (ServerPlayerEntity target : targets) {
-                if (state.isMafiaPlayer(target.getUuid())) { member++; continue; }
-                if (state.isInvited(target.getUuid())) { invited++; continue; }
-                state.addInvite(target.getUuid(), inviter);
-                target.sendMessage(Text.literal("You were invited to the Invis Mafia. Do /invisMafia accept or /invisMafia decline"));
-                passed++;
-            }
-            final int finalPassed = passed, finalMembers = member, finalInvited = invited;
-            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
-                            .append(Text.literal(finalPassed + " players invited to the Mafia").formatted(Formatting.GREEN))
-                            .append(Text.literal(", "))
-                            .append(Text.literal(finalMembers + " players already in the Mafia").formatted(Formatting.RED))
-                            .append(Text.literal(" and "))
-                            .append(Text.literal(finalInvited + " players already invited to the Mafia.").formatted(Formatting.RED)),
-                    passed > 0);
-            return 1;
-        })).build());
-        leaderNode.addChild(literal("removeInvite").then(argument("players", EntityArgumentType.players()).executes(source -> {
-            MinecraftServer server = getServer(source);
-            if (server == null) return 0;
-            MafiaPlayersState state = MafiaPlayersState.get(server);
-            assert source.getSource().getEntity() != null;
-            UUID player = source.getSource().getEntity().getUuid();
-            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
-            int passed = 0, failed = 0;
-            for (ServerPlayerEntity target : targets) {
-                UUID inviter = state.getInviter(target.getUuid());
-                if (inviter == null || !inviter.equals(player)) { failed++; continue; }
-                state.removeInvite(target.getUuid());
-                passed++;
-            }
-            final int finalPassed = passed, finalFailed = failed;
-            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
-                            .append(Text.literal(finalPassed + " invites removed").formatted(Formatting.GREEN))
-                            .append(Text.literal(" and "))
-                            .append(Text.literal(finalFailed + " players were not invited by you.").formatted(Formatting.RED)),
-                    passed > 0);
-            return 1;
-        })).build());
+        // invites
+        leaderNode.addChild(inviteCommand.build());
+        leaderNode.addChild(removeInviteCommand.build());
+        // leaders
+        if (BetterOscConfig.mafiaLeadersTagLeaders.get()) {
+            leaderNode.addChild(markLeader.build());
+            leaderNode.addChild(unmarkLeader.build());
+        }
     }
     private static void registerAdmin(@NonNull LiteralCommandNode<ServerCommandSource> adminNode) {
         // add / remove mafia players
@@ -159,42 +219,11 @@ public final class MafiaCommands {
             return 1;
         })).build());
         // add / remove leaders
-        adminNode.addChild(literal("unmarkLeader").then(argument("players", EntityArgumentType.players()).executes(source -> {
-            MinecraftServer server = getServer(source);
-            if (server == null) return 0;
-            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
-            MafiaPlayersState state = MafiaPlayersState.get(server);
-            int passed = 0, failed = 0;
-            for (ServerPlayerEntity target : targets) if (state.removeMafiaLeader(target.getUuid())) passed++; else failed++;
-            final int finalPassed = passed, finalFailed = failed;
-            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
-                            .append(Text.literal(finalPassed + " players unmarked as leaders of the Mafia").formatted(Formatting.GREEN))
-                            .append(Text.literal(" and "))
-                            .append(Text.literal(finalFailed + " players were not leaders of the Mafia.").formatted(Formatting.RED)),
-                    passed > 0);
-            return 1;
-        })).build());
-        adminNode.addChild(literal("markLeader").then(argument("players", EntityArgumentType.players()).executes(source -> {
-            MinecraftServer server = getServer(source);
-            if (server == null) return 0;
-            Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "players");
-            MafiaPlayersState state = MafiaPlayersState.get(server);
-            int passed = 0, already = 0, notMafia = 0;
-            for (ServerPlayerEntity target : targets) switch (state.addMafiaLeader(target.getUuid())) {
-                case SUCCESS -> passed++;
-                case ALREADY -> already++;
-                case NOT_MAFIA -> notMafia++;
-            }
-            final int finalPassed = passed, finalAlready = already, finalNotMafia = notMafia;
-            source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
-                            .append(Text.literal(finalPassed + " players marked as leader of the Mafia").formatted(Formatting.GREEN))
-                            .append(Text.literal(", "))
-                            .append(Text.literal(finalAlready + " players were already leaders of the Mafia").formatted(Formatting.RED))
-                            .append(Text.literal(" and "))
-                            .append(Text.literal(finalNotMafia + " players were not in the Mafia (cannot add).").formatted(Formatting.RED)),
-                    passed > 0);
-            return 1;
-        })).build());
+        adminNode.addChild(markLeader.build());
+        adminNode.addChild(unmarkLeader.build());
+        // invites
+        adminNode.addChild(inviteCommand.build());
+        adminNode.addChild(removeInviteCommand.build());
     }
 
     private static boolean isLeader(@NonNull ServerCommandSource source) {
