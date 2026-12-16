@@ -6,6 +6,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
+import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.mafia.MafiaPlayersState;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
@@ -45,6 +46,9 @@ public abstract class PlayerEntityMixin {
         if (!state.isMafiaPlayer(uuid)) return;
         // check invis status
         if (player.hasStatusEffect(StatusEffects.INVISIBILITY)) return;
+        // check if immune
+        if (BetterOscConfig.immuneMafiaLeaders.get() && state.isMafiaLeader(uuid)) return;
+        if (state.isImmune(uuid)) return;
         // mafia player + no invis : kill
         player.requestTeleport(player.getX(), -70, player.getZ());
         // remove from mafia (not tp loop, already doomed)
