@@ -44,7 +44,7 @@ public final class BetterOscConfig {
         ConfigBuilder builder = new ConfigBuilder(Betterosc.MODID, "osc-config", ConfigExtension.YAML, ConfigType.COMMON);
 
         // def values
-        displayWelcomeMessage = builder.defineBoolean("debug", false)
+        displayWelcomeMessage = builder.defineBoolean("welcome-message", true)
                 .withComments("Weather to display the welcome message to op");
         rodCastDelay = builder.defineDouble("rod-cast-delay", 0.75f)
                 .withComments(true, "The time, in seconds, for the rods to activate");
