@@ -17,8 +17,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -72,12 +72,12 @@ public final class BlueSkull {
             int x = resultXZDim.x(), z = resultXZDim.z();
             ServerWorld targetWorld = resultXZDim.targetWorld();
 
-            int skullAmount = nbt.getInt("skullAmount").orElse(ConfigHandler.getConfig().skullAmount);
-            double maxSkullAngle = nbt.getDouble("skullAngle").orElse(ConfigHandler.getConfig().maximumSkullAngle);
-            long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
+            int skullAmount = nbt.getInt("skullAmount").orElse(BetterOscConfig.witherSkullAmount.get());
+            double maxSkullAngle = nbt.getDouble("skullAngle").orElse(BetterOscConfig.witherMaximumAngle.get());
+            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
-            int waves = nbt.getInt("waves").orElse(ConfigHandler.getConfig().defaultSkullWavesAmount);
-            long waveDelay = (long) (nbt.getDouble("waveDelay").orElse(ConfigHandler.getConfig().defaultSkullWaveDelay) * 1000.0f);
+            int waves = nbt.getInt("waves").orElse(BetterOscConfig.witherWavesAmount.get());
+            long waveDelay = (long) (nbt.getDouble("waveDelay").orElse(BetterOscConfig.witherWaveDelay.get()) * 1000.0f);
 
             server.execute(() -> {
                 for (int wave = 0; wave < waves; wave++)
@@ -124,7 +124,7 @@ public final class BlueSkull {
             );
 
             // apply random
-            float randomOffset = ConfigHandler.getConfig().skullRandomOffset;
+            float randomOffset = BetterOscConfig.witherSkullRandomOffset.get();
             yaw += ThreadLocalRandom.current().nextFloat(-randomOffset, randomOffset);
             pitch += ThreadLocalRandom.current().nextFloat(-randomOffset, randomOffset);
             pitch = (float) Math.clamp(pitch, -90.0, 90.0); // normalize pitch

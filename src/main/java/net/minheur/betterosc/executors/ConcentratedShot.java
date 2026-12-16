@@ -15,8 +15,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -65,11 +65,11 @@ public final class ConcentratedShot {
             ServerWorld targetWorld = resultXZDim.targetWorld();
             if (targetWorld == null) return ActionResult.PASS;
 
-            int tntAmount = nbt.getInt("amount", ConfigHandler.getConfig().concentratedTnts);
+            int tntAmount = nbt.getInt("amount", BetterOscConfig.concentratedTntAmount.get());
 
             int y = targetWorld.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) +1;
 
-            long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
+            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
             server.execute(() -> new Timer().schedule(new TimerTask() {
                 @Override

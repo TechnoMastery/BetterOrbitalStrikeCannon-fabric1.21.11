@@ -17,8 +17,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -45,7 +45,7 @@ public final class Wolves {
         return stack;
     }
     public static @NonNull ItemStack createFixed(UUID target) {
-        return createFixed(target, ConfigHandler.getConfig().defaultWolfAmount);
+        return createFixed(target, BetterOscConfig.wolfAmount.get());
     }
 
     public static @NonNull ItemStack createMobile(Integer wolfAmount) {
@@ -67,11 +67,11 @@ public final class Wolves {
             if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
             usedItemsState.markUsed(itemUUID);
 
-            int amount = nbt.getInt("wolf_amount").orElse(ConfigHandler.getConfig().defaultWolfAmount);
-            if (amount <= 0) amount = ConfigHandler.getConfig().defaultWolfAmount;
+            int amount = nbt.getInt("wolf_amount").orElse(BetterOscConfig.wolfAmount.get());
+            if (amount <= 0) amount = BetterOscConfig.wolfAmount.get();
             final int finalAmount = amount;
 
-            long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
+            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
             ServerPlayerEntity target;
             if (mobile) target = player;

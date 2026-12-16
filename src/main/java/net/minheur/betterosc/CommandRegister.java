@@ -17,6 +17,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.executors.*;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
@@ -85,14 +86,14 @@ public final class CommandRegister {
     private static void buildSpawnDarkness(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("darkness").executes(source -> { // DARKNESS
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            int duration = ConfigHandler.getConfig().darknessDuration;
-            int radius = ConfigHandler.getConfig().darknessRadius;
+            int duration = BetterOscConfig.darknessDuration.get();
+            int radius = BetterOscConfig.darknessRadius.get();
             Darkness.apply(user, radius, duration);
             source.getSource().sendFeedback(() -> Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY), true);
             return 1;
         }).then(argument("duration", IntegerArgumentType.integer()).executes(source -> { // DARKNESS - duration
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            int radius = ConfigHandler.getConfig().darknessRadius;
+            int radius = BetterOscConfig.darknessRadius.get();
             Darkness.apply(user, radius, intTo1(source, "duration"));
             source.getSource().sendFeedback(() -> Text.literal("Darkness applied for " + intTo1(source, "duration") + "s in " + radius + " blocks.").formatted(Formatting.DARK_GRAY), true);
             return 1;
@@ -106,7 +107,7 @@ public final class CommandRegister {
     private static void buildSpawnRailgun(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("railgun").then(literal("straight").executes(source -> { // RAILGUN
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), ConfigHandler.getConfig().railgunSpreadRadius);
+            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), BetterOscConfig.railgunSpreadRadius.get());
             source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
             return 1;
         }).then(argument("radius", DoubleArgumentType.doubleArg()).executes(source -> { // RAILGUN - spread radius
@@ -120,7 +121,7 @@ public final class CommandRegister {
         spawnNode.addChild(literal("wither").executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             XYZWorldData target = XYZWorldData.mk(user);
-            BlueSkull.spawn(source.getSource().getWorld(), target.x, target.z, ConfigHandler.getConfig().skullAmount, ConfigHandler.getConfig().maximumSkullAngle);
+            BlueSkull.spawn(source.getSource().getWorld(), target.x, target.z, BetterOscConfig.witherSkullAmount.get(), BetterOscConfig.witherMaximumAngle.get());
             messageSpawn(source, Formatting.DARK_BLUE, target, "Skull Nuke");
             return 1;
         }).build());
@@ -129,13 +130,13 @@ public final class CommandRegister {
         spawnNode.addChild(literal("nuke").executes(source -> { // NUKE
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             XYZWorldData target = XYZWorldData.mk(user);
-            Nuke.spawn(source.getSource().getWorld(), target.x, target.z, ConfigHandler.getConfig().nukeRingAmount);
+            Nuke.spawn(source.getSource().getWorld(), target.x, target.z, BetterOscConfig.nukeRingAmount.get());
             messageSpawn(source, Formatting.DARK_RED, target, "Nuke");
             return 1;
         }).then(argument("target", Vec2ArgumentType.vec2()).executes(source -> { // NUKE - x z
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity player)) return 0;
             XYZWorldData target = XYZWorldData.unbox(player, Vec2ArgumentType.getVec2(source, "target"));
-            Nuke.spawn(source.getSource().getWorld(), target.x, target.z, ConfigHandler.getConfig().nukeRingAmount);
+            Nuke.spawn(source.getSource().getWorld(), target.x, target.z, BetterOscConfig.nukeRingAmount.get());
             messageSpawn(source, Formatting.DARK_RED, target, "Nuke");
             return 1;
         }).then(argument("ringAmount", IntegerArgumentType.integer()).executes(source -> { // NUKE - x z & ring amount
@@ -164,7 +165,7 @@ public final class CommandRegister {
     private static void buildSpawnWolves(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("wolves").executes(source -> { // WOLVES
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            int amount = ConfigHandler.getConfig().defaultWolfAmount;
+            int amount = BetterOscConfig.wolfAmount.get();
             Wolves.spawn(user, amount);
             source.getSource().sendFeedback(() -> Text.literal("A bone army of " + amount + " is coming").formatted(Formatting.AQUA), true);
             return 1;
@@ -179,7 +180,7 @@ public final class CommandRegister {
         spawnNode.addChild(literal("crashPig").then(argument("target", Vec3ArgumentType.vec3()).executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             XYZWorldData target = XYZWorldData.unbox(user, Vec3ArgumentType.getVec3(source, "target"));
-            int pigAmount = ConfigHandler.getConfig().pigAmount;
+            int pigAmount = BetterOscConfig.pigAmount.get();
             CrashPig.spawn(user.getEntityWorld(), target.x, target.y, target.z, pigAmount);
             source.getSource().sendFeedback(() -> Text.literal("A pig army of " + pigAmount + " will crash your enemies...").formatted(Formatting.DARK_AQUA), true);
             return 1;

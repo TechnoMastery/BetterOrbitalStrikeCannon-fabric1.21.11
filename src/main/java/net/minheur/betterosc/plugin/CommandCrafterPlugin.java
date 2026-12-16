@@ -4,7 +4,7 @@ import com.google.gson.JsonElement;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
+import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.executors.*;
 import net.minheur.commandcrafter.misc.Registry;
 import net.minheur.commandcrafter.recipes.Recipe;
@@ -54,8 +54,8 @@ public class CommandCrafterPlugin {
                 JsonElement duration = result.getExtra().get("duration");
                 if (radius == null && duration == null) yield Darkness.create();
 
-                int intRadius = radius == null ? ConfigHandler.getConfig().darknessRadius : radius.getAsInt();
-                int intDuration = duration == null ? ConfigHandler.getConfig().darknessDuration : duration.getAsInt();
+                int intRadius = radius == null ? BetterOscConfig.darknessRadius.get() : radius.getAsInt();
+                int intDuration = duration == null ? BetterOscConfig.darknessDuration.get() : duration.getAsInt();
                 yield Darkness.create(intRadius, intDuration);
             }
             case Nuke.TYPE_FIXED -> {

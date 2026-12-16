@@ -14,8 +14,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -35,8 +35,8 @@ public final class Darkness {
         nbt.putString("uuid", UUID.randomUUID().toString());
         nbt.putString("oc_type", TYPE);
 
-        nbt.putInt("radius", radius == null ? ConfigHandler.getConfig().darknessRadius : radius);
-        nbt.putInt("duration", timeSeconds == null ? ConfigHandler.getConfig().darknessDuration : timeSeconds);
+        nbt.putInt("radius", radius == null ? BetterOscConfig.darknessRadius.get() : radius);
+        nbt.putInt("duration", timeSeconds == null ? BetterOscConfig.darknessDuration.get() : timeSeconds);
 
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         return stack;
@@ -62,7 +62,7 @@ public final class Darkness {
 
             if (radius == null || duration == null) return ActionResult.PASS;
 
-            long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
+            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
             server.execute(() -> new Timer().schedule(new TimerTask() {
                 @Override
                 public void run() {

@@ -18,8 +18,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -64,15 +64,15 @@ public final class CrashPig {
             if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
             usedItemsState.markUsed(itemUUID);
 
-            int amount = nbt.getInt("pig_amount").orElse(ConfigHandler.getConfig().pigAmount);
-            if (amount <= 0) amount = ConfigHandler.getConfig().pigAmount;
+            int amount = nbt.getInt("pig_amount").orElse(BetterOscConfig.pigAmount.get());
+            if (amount <= 0) amount = BetterOscConfig.pigAmount.get();
             final int finalAmount = amount;
 
             int x = nbt.getInt("x").orElse(player.getBlockX());
             int y = nbt.getInt("y").orElse(player.getBlockY());
             int z = nbt.getInt("z").orElse(player.getBlockZ());
 
-            long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
+            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
             // getting target world
             ServerWorld targetWorld = null;
