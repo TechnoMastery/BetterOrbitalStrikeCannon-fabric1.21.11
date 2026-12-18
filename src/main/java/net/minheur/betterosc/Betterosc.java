@@ -10,6 +10,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minheur.betterosc.config.BetterOscConfig;
+import net.minheur.betterosc.config.DeathBanConfig;
 import net.minheur.betterosc.mafia.MafiaCommands;
 import net.minheur.betterosc.plugin.DefaultRecipesHandler;
 import net.minheur.betterosc.plugin.CommandCrafterPlugin;
@@ -26,6 +27,7 @@ public final class Betterosc implements ModInitializer {
     @Override
     public void onInitialize() {
         BetterOscConfig.init();
+        DeathBanConfig.init();
 
         if (FabricLoader.getInstance().isModLoaded("craftbycommands")) isCommandCrafterModPresent.set(true);
 
