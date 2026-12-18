@@ -3,6 +3,7 @@ package net.minheur.betterosc;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -60,6 +61,14 @@ public final class Betterosc implements ModInitializer {
             LoggerFactory.getLogger("betterosc/deathban").warn("Enabled immediate respawn.");
             server.getOverworld().getGameRules()
                     .setValue(GameRules.DO_IMMEDIATE_RESPAWN, true, server);
+        });
+        // kick dead players
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (!(entity instanceof ServerPlayerEntity player)) return; // player check
+            if (!DeathBanConfig.enable.get()) return; // DeathBan check
+            // kick
+            player.networkHandler.disconnect(Text.literal("You died with DeathBan enabled.\n" +
+                    "You might be able to re-log, depending on your status."));
         });
 
         // reg welcome message
