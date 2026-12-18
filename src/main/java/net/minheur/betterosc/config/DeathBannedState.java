@@ -7,10 +7,13 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
+import net.minheur.betterosc.Betterosc;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
@@ -20,12 +23,12 @@ public final class DeathBannedState extends PersistentState {
     private static final String DATA_ID = "betterosc_deathbanned";
 
     // DATA
-    private final Set<UUID> deathBanned;
+    private final Set<BanEntry> deathBanned;
     private final Set<UUID> tagged;
 
     private static final Codec<DeathBannedState> CODEC =
             RecordCodecBuilder.create(instance -> instance.group(
-                    Uuids.CODEC.listOf().<Set<UUID>>xmap(HashSet::new, ArrayList::new)
+                    BanEntry.CODEC.listOf().<Set<BanEntry>>xmap(HashSet::new, ArrayList::new)
                             .fieldOf("death_banned")
                             .forGetter(state -> state.deathBanned),
                     Uuids.CODEC.listOf().<Set<UUID>>xmap(HashSet::new, ArrayList::new)
@@ -39,7 +42,7 @@ public final class DeathBannedState extends PersistentState {
     public DeathBannedState() {
         this(new HashSet<>(), new HashSet<>());
     }
-    public DeathBannedState(Set<UUID> deathBanned, Set<UUID> tagged) {
+    public DeathBannedState(Set<BanEntry> deathBanned, Set<UUID> tagged) {
         this.deathBanned = new HashSet<>(deathBanned);
         this.tagged = new HashSet<>(tagged);
     }
@@ -51,19 +54,28 @@ public final class DeathBannedState extends PersistentState {
     }
 
     public boolean addBanned(UUID uuid) {
-        if (deathBanned.add(uuid)) {
+        for (BanEntry entry : deathBanned) if (entry.uuid.equals(uuid)) return false;
+        if (deathBanned.add(new BanEntry(uuid, LocalDateTime.now()))) {
             markDirty();
             return true;
         } else return false;
     }
     public boolean unban(UUID uuid) {
-        if (deathBanned.remove(uuid)) {
+        BanEntry correctEntry = null;
+        for (BanEntry entry : deathBanned) if (entry.uuid.equals(uuid)) correctEntry = entry;
+        if (correctEntry == null) return false;
+        if (deathBanned.remove(correctEntry)) {
             markDirty();
             return true;
         } else return false;
     }
     public boolean isBanned(UUID uuid) {
-        return deathBanned.contains(uuid);
+        for (BanEntry entry : deathBanned) if (entry.uuid.equals(uuid)) return true;
+        return false;
+    }
+    public @Nullable LocalDateTime getBannedAt(UUID uuid) {
+        for (BanEntry entry : deathBanned) if (entry.uuid.equals(uuid)) return entry.bannedAt;
+        return null;
     }
 
     public boolean tag(UUID uuid) {
@@ -83,12 +95,20 @@ public final class DeathBannedState extends PersistentState {
     }
 
     @Contract(pure = true)
-    public @NonNull @Unmodifiable Set<UUID> getDeathBanned() {
+    public @NonNull @Unmodifiable Set<BanEntry> getDeathBanned() {
         return Set.copyOf(deathBanned);
     }
     @Contract(pure = true)
     public @NonNull @Unmodifiable Set<UUID> getTagged() {
         return Set.copyOf(tagged);
+    }
+
+    public record BanEntry(UUID uuid, LocalDateTime bannedAt) {
+        public static final Codec<BanEntry> CODEC =
+                RecordCodecBuilder.create(instance -> instance.group(
+                        Uuids.CODEC.fieldOf("uuid").forGetter(state -> state.uuid),
+                        Betterosc.LOCAL_DATE_TIME_CODEC.fieldOf("banned_at").forGetter(state -> state.bannedAt)
+                ).apply(instance, BanEntry::new));
     }
 
 }
