@@ -11,8 +11,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
+import net.minecraft.world.GameMode;
 import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.config.DeathBanConfig;
+import net.minheur.betterosc.config.DeathBanType;
+import net.minheur.betterosc.config.DeathBannedState;
 import net.minheur.betterosc.mafia.MafiaCommands;
 import net.minheur.betterosc.plugin.DefaultRecipesHandler;
 import net.minheur.betterosc.plugin.CommandCrafterPlugin;
@@ -21,6 +24,7 @@ import org.jspecify.annotations.NonNull;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class Betterosc implements ModInitializer {
@@ -46,6 +50,7 @@ public final class Betterosc implements ModInitializer {
         CommandRegister.register();
         MafiaCommands.register();
 
+        // reg welcome message
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             if (!BetterOscConfig.displayWelcomeMessage.get()
                     || (!server.isSingleplayer() && !server.getPlayerManager().isOperator(handler.player.getPlayerConfigEntry())))
@@ -64,6 +69,23 @@ public final class Betterosc implements ModInitializer {
                         player.sendMessage(Text.literal("- ItemTanks by minheur2000"));
                 }
             });
+        });
+        // death ban spectator check
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            UUID targetUUID = handler.getPlayer().getUuid();
+            DeathBannedState state = DeathBannedState.get(server);
+            if (!state.isBanned(targetUUID)) return; // not banned
+            // get ban type
+            DeathBanType banType;
+            if (server.getPlayerManager().isOperator(handler.getPlayer().getPlayerConfigEntry()))
+                banType = DeathBanConfig.opBanType.get();
+            else if (state.isTagged(targetUUID)) banType = DeathBanConfig.taggedBanType.get();
+            else banType = DeathBanConfig.basicBanType.get();
+            // check we are in spectator
+            if (banType != DeathBanType.SPECTATOR) return;
+            // put in spectator
+            handler.getPlayer().changeGameMode(GameMode.SPECTATOR);
+            handler.getPlayer().sendMessage(Text.literal("You died and are now in spectator!"));
         });
     }
 
