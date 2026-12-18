@@ -53,9 +53,9 @@ public final class DeathBannedState extends PersistentState {
         return overworld.getPersistentStateManager().getOrCreate(TYPE);
     }
 
-    public boolean addBanned(UUID uuid) {
+    public boolean addBanned(UUID uuid, String name) {
         for (BanEntry entry : deathBanned) if (entry.uuid.equals(uuid)) return false;
-        if (deathBanned.add(new BanEntry(uuid, LocalDateTime.now()))) {
+        if (deathBanned.add(new BanEntry(uuid, name, LocalDateTime.now()))) {
             markDirty();
             return true;
         } else return false;
@@ -75,6 +75,10 @@ public final class DeathBannedState extends PersistentState {
     }
     public @Nullable LocalDateTime getBannedAt(UUID uuid) {
         for (BanEntry entry : deathBanned) if (entry.uuid.equals(uuid)) return entry.bannedAt;
+        return null;
+    }
+    public @Nullable String getName(UUID uuid) {
+        for (BanEntry entry : deathBanned) if (entry.uuid.equals(uuid)) return entry.lastSeenName;
         return null;
     }
 
@@ -103,10 +107,11 @@ public final class DeathBannedState extends PersistentState {
         return Set.copyOf(tagged);
     }
 
-    public record BanEntry(UUID uuid, LocalDateTime bannedAt) {
+    public record BanEntry(UUID uuid, String lastSeenName, LocalDateTime bannedAt) {
         public static final Codec<BanEntry> CODEC =
                 RecordCodecBuilder.create(instance -> instance.group(
                         Uuids.CODEC.fieldOf("uuid").forGetter(state -> state.uuid),
+                        Codec.STRING.fieldOf("last_seen_name").forGetter(state -> state.lastSeenName),
                         Betterosc.LOCAL_DATE_TIME_CODEC.fieldOf("banned_at").forGetter(state -> state.bannedAt)
                 ).apply(instance, BanEntry::new));
     }
