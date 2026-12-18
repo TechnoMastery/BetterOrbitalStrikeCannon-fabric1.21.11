@@ -64,7 +64,8 @@ public abstract class PlayerManagerMixin {
                         .append(Text.literal("You will get unbanned the "))
                         .append(Text.literal(unbanTime.format(DateTimeFormatter.ofPattern("dd MM yyyy 'at' HH:mm")))));
             }
-        } // other is SPECTATOR or IGNORE : we pass here
+            case IGNORE -> state.unban(targetUUID); // if you should ignore banned, unban
+        } // other is SPECTATOR : we pass here
     }
 
 }
