@@ -1,5 +1,7 @@
 package net.minheur.betterosc;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -16,6 +18,9 @@ import net.minheur.betterosc.plugin.DefaultRecipesHandler;
 import net.minheur.betterosc.plugin.CommandCrafterPlugin;
 import org.jspecify.annotations.NonNull;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class Betterosc implements ModInitializer {
@@ -71,4 +76,16 @@ public final class Betterosc implements ModInitializer {
         }
 
     }
+
+    public static final Codec<LocalDateTime> LOCAL_DATE_TIME_CODEC =
+            Codec.STRING.comapFlatMap(value -> {
+                        try {
+                            return DataResult.success(
+                                    LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                            );
+                        } catch (DateTimeParseException e) {
+                            return DataResult.error(() -> "Invalid date/time: " + value);
+                        }
+                    }, value -> value.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+            );
 }
