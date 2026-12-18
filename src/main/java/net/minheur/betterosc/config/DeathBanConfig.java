@@ -7,6 +7,7 @@ import com.daqem.yamlconfig.api.config.entry.IConfigEntry;
 import com.daqem.yamlconfig.api.config.entry.IEnumConfigEntry;
 import com.daqem.yamlconfig.impl.config.ConfigBuilder;
 import net.minheur.betterosc.Betterosc;
+import net.minheur.betterosc.deathban.DeathBanType;
 
 public final class DeathBanConfig {
 

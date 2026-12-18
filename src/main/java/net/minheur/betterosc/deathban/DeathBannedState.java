@@ -1,4 +1,4 @@
-package net.minheur.betterosc.config;
+package net.minheur.betterosc.deathban;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

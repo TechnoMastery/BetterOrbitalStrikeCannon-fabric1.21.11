@@ -1,4 +1,4 @@
-package net.minheur.betterosc.config;
+package net.minheur.betterosc.deathban;
 
 public enum DeathBanType {
     IGNORE,
