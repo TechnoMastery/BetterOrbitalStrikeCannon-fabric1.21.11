@@ -9,9 +9,11 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.rule.GameRules;
 import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.config.DeathBanConfig;
 import net.minheur.betterosc.config.DeathBanType;
@@ -20,6 +22,7 @@ import net.minheur.betterosc.mafia.MafiaCommands;
 import net.minheur.betterosc.plugin.DefaultRecipesHandler;
 import net.minheur.betterosc.plugin.CommandCrafterPlugin;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -49,6 +52,15 @@ public final class Betterosc implements ModInitializer {
 
         CommandRegister.register();
         MafiaCommands.register();
+
+        // immediate respawn enforce gamerule
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            if (!DeathBanConfig.enable.get()) return; // check enabled
+            LoggerFactory.getLogger("betterosc/deathban").warn("Immediate respawn was off with DeathBan enabled !");
+            LoggerFactory.getLogger("betterosc/deathban").warn("Enabled immediate respawn.");
+            server.getOverworld().getGameRules()
+                    .setValue(GameRules.DO_IMMEDIATE_RESPAWN, true, server);
+        });
 
         // reg welcome message
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
