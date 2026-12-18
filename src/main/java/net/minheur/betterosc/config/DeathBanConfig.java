@@ -16,13 +16,13 @@ public final class DeathBanConfig {
     public static IConfigEntry<Boolean> enable;
 
     public static IEnumConfigEntry<DeathBanType> opBanType;
-    public static IConfigEntry<Integer> opBanDuration;
+    public static IConfigEntry<Long> opBanDuration;
 
     public static IEnumConfigEntry<DeathBanType> taggedBanType;
-    public static IConfigEntry<Integer> taggedBanDuration;
+    public static IConfigEntry<Long> taggedBanDuration;
 
     public static IEnumConfigEntry<DeathBanType> basicBanType;
-    public static IConfigEntry<Integer> basicBanDuration;
+    public static IConfigEntry<Long> basicBanDuration;
 
     public static void init() {
         ConfigBuilder builder = new ConfigBuilder(Betterosc.MODID, "death-ban", ConfigExtension.YAML, ConfigType.COMMON);
@@ -32,19 +32,19 @@ public final class DeathBanConfig {
 
         opBanType = (IEnumConfigEntry<DeathBanType>) builder.defineEnum("op-ban-type", DeathBanType.SPECTATOR, DeathBanType.class)
                 .withComments(true, true, "What should happen when an opped player dies.");
-        opBanDuration = builder.defineInteger("op-ban-duration", 3600, 1, Integer.MAX_VALUE)
+        opBanDuration = builder.defineLong("op-ban-duration", 3600, 1, Integer.MAX_VALUE)
                 .withComments(true, true, "The time opped players are banned for.",
                         "Only used if op-ban-type is set to DURATION");
 
         taggedBanType = (IEnumConfigEntry<DeathBanType>) builder.defineEnum("tagged-ban-type", DeathBanType.SPECTATOR, DeathBanType.class)
                 .withComments(true, true, "What should happen when a tagged player dies.");
-        taggedBanDuration = builder.defineInteger("tagged-ban-duration", 3600, 1, Integer.MAX_VALUE)
+        taggedBanDuration = builder.defineLong("tagged-ban-duration", 3600, 1, Integer.MAX_VALUE)
                 .withComments(true, true, "The time tagged players are banned for.",
                         "Only used if tagged-ban-type is set to DURATION");
 
         basicBanType = (IEnumConfigEntry<DeathBanType>) builder.defineEnum("basic-ban-type", DeathBanType.BAN, DeathBanType.class)
                 .withComments(true, true, "What should happen when a normal player dies.");
-        basicBanDuration = builder.defineInteger("basic-ban-duration", 3600, 1, Integer.MAX_VALUE)
+        basicBanDuration = builder.defineLong("basic-ban-duration", 3600, 1, Integer.MAX_VALUE)
                 .withComments(true, true, "The time normal players are banned for.",
                         "Only used if basic-ban-type is set to DURATION");
 
