@@ -3,8 +3,10 @@ package net.minheur.betterosc.deathban;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minheur.betterosc.CommandRegister;
 
@@ -50,6 +52,32 @@ public final class DeathBanCommands {
                         return 1;
             })).build());
 
+            main.addChild(literal("tag").then(argument("player", EntityArgumentType.player())
+                    .executes(source -> {
+                        MinecraftServer server = source.getSource().getServer();
+                        DeathBannedState state = DeathBannedState.get(server);
+                        ServerPlayerEntity target = EntityArgumentType.getPlayer(source, "player");
+                        if (!state.tag(target.getUuid())) {
+                            source.getSource().sendError(Text.literal("This player is already tagged !"));
+                            return 0;
+                        } else {
+                            source.getSource().sendFeedback(() -> Text.literal("Successfully tagged " + target.getUuid() + " !"), true);
+                            return 1;
+                        }
+                    })).build());
+            main.addChild(literal("untag").then(argument("player", EntityArgumentType.player())
+                    .executes(source -> {
+                        MinecraftServer server = source.getSource().getServer();
+                        DeathBannedState state = DeathBannedState.get(server);
+                        ServerPlayerEntity target = EntityArgumentType.getPlayer(source, "player");
+                        if (!state.untag(target.getUuid())) {
+                            source.getSource().sendError(Text.literal("This player is not tagged !"));
+                            return 0;
+                        } else {
+                            source.getSource().sendFeedback(() -> Text.literal("Successfully untagged " + target.getUuid() + " !"), true);
+                            return 1;
+                        }
+                    })).build());
         });
     }
 
