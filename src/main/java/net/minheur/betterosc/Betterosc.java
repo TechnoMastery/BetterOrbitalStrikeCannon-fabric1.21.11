@@ -110,6 +110,12 @@ public final class Betterosc implements ModInitializer {
             UUID targetUUID = handler.getPlayer().getUuid();
             DeathBannedState state = DeathBannedState.get(server);
             if (!state.isBanned(targetUUID)) return; // not banned
+            // banned and singleplayer : spec because kick would crash
+            if (server.isSingleplayer()) {
+                handler.getPlayer().changeGameMode(GameMode.SPECTATOR);
+                handler.getPlayer().sendMessage(Text.literal("You died and are now in spectator!"));
+                return;
+            }
             // get ban type
             DeathBanType banType;
             if (server.getPlayerManager().isOperator(handler.getPlayer().getPlayerConfigEntry()))

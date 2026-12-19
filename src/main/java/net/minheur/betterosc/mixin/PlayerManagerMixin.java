@@ -38,6 +38,7 @@ public abstract class PlayerManagerMixin {
         PlayerManager manager = (PlayerManager) (Object) this;
         MinecraftServer server = manager.getServer();
         DeathBannedState state = DeathBannedState.get(server);
+        if (server.isSingleplayer()) return; // cannot kick - otherwise crash
         // not deathbanned
         if (!state.isBanned(targetUUID)) return;
         // deathbanned : check opped / tagged / etc
