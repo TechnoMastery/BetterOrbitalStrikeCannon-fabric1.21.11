@@ -11,6 +11,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.world.GameMode;
@@ -26,6 +27,7 @@ import net.minheur.betterosc.plugin.CommandCrafterPlugin;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.LoggerFactory;
 
+import java.net.URI;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -94,6 +96,10 @@ public final class Betterosc implements ModInitializer {
             ServerPlayerEntity player = handler.player;
             server.execute(() -> {
                 player.sendMessage(Text.literal("Thank you for using BetterOSC !"));
+                player.sendMessage(Text.literal("You can join our discord here !")
+                        .styled(style -> style.withClickEvent(new ClickEvent.OpenUrl(
+                                URI.create("https://discord.gg/Hvr5Pa22NW")
+                        )).withUnderline(true)));
                 player.sendMessage(Text.literal("You can disable this message in the config."));
                 if (!(FabricLoader.getInstance().isModLoaded("craftbycommands")
                         || FabricLoader.getInstance().isModLoaded("itemtanks"))) {
