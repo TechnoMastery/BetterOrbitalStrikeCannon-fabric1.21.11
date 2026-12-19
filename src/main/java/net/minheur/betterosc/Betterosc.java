@@ -19,6 +19,7 @@ import net.minecraft.world.WorldEvents;
 import net.minecraft.world.rule.GameRules;
 import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.config.DeathBanConfig;
+import net.minheur.betterosc.deathban.DeathBanCommands;
 import net.minheur.betterosc.deathban.DeathBanType;
 import net.minheur.betterosc.deathban.DeathBannedState;
 import net.minheur.betterosc.mafia.MafiaCommands;
@@ -53,6 +54,7 @@ public final class Betterosc implements ModInitializer {
         }
 
         ExecutorHandler.registerUsage();
+        DeathBanCommands.register();
 
         CommandRegister.register();
         MafiaCommands.register();
