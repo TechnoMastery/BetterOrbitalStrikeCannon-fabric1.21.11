@@ -38,19 +38,19 @@ public final class DeathBanConfig {
         opBanType = (IEnumConfigEntry<DeathBanType>) builder.defineEnum("op-ban-type", DeathBanType.SPECTATOR, DeathBanType.class)
                 .withComments(true, true, "What should happen when an opped player dies.");
         opBanDuration = builder.defineLong("op-ban-duration", 3600, 1, Integer.MAX_VALUE)
-                .withComments(true, true, "The time opped players are banned for.",
+                .withComments(true, true, "The time opped players are banned for, in seconds",
                         "Only relevant if op-ban-type is set to DURATION");
 
         taggedBanType = (IEnumConfigEntry<DeathBanType>) builder.defineEnum("tagged-ban-type", DeathBanType.SPECTATOR, DeathBanType.class)
                 .withComments(true, true, "What should happen when a tagged player dies.");
         taggedBanDuration = builder.defineLong("tagged-ban-duration", 3600, 1, Integer.MAX_VALUE)
-                .withComments(true, true, "The time tagged players are banned for.",
+                .withComments(true, true, "The time tagged players are banned for, in seconds",
                         "Only relevant if tagged-ban-type is set to DURATION");
 
         basicBanType = (IEnumConfigEntry<DeathBanType>) builder.defineEnum("basic-ban-type", DeathBanType.BAN, DeathBanType.class)
                 .withComments(true, true, "What should happen when a normal player dies.");
         basicBanDuration = builder.defineLong("basic-ban-duration", 3600, 1, Integer.MAX_VALUE)
-                .withComments(true, true, "The time normal players are banned for.",
+                .withComments(true, true, "The time normal players are banned for, in seconds",
                         "Only relevant if basic-ban-type is set to DURATION");
 
         config = builder.build();
