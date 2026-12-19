@@ -13,6 +13,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.WorldEvents;
 import net.minecraft.world.rule.GameRules;
 import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.config.DeathBanConfig;
@@ -65,6 +66,13 @@ public final class Betterosc implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (!(entity instanceof ServerPlayerEntity player)) return; // player check
             if (!DeathBanConfig.enable.get()) return; // DeathBan check
+            // playsound
+            if (DeathBanConfig.playDeathSound.get())
+                player.getEntityWorld().syncGlobalEvent(
+                        WorldEvents.WITHER_SPAWNS,
+                        player.getBlockPos(),
+                        0
+                );
             // kick
             player.networkHandler.disconnect(Text.literal("You died with DeathBan enabled.\n" +
                     "You might be able to re-log, depending on your status."));
