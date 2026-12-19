@@ -61,6 +61,10 @@ public abstract class PlayerManagerMixin {
                 LocalDateTime bannedAt = state.getBannedAt(targetUUID);
                 assert bannedAt != null;
                 LocalDateTime unbanTime = bannedAt.plusSeconds(duration);
+                if (unbanTime.isBefore(LocalDateTime.now())) {
+                    // unban
+                    state.unban(targetUUID);
+                }
                 ci.setReturnValue(Text.literal("You died and are now banned.")
                         .append(Text.literal("You will get unbanned the "))
                         .append(Text.literal(unbanTime.format(DateTimeFormatter.ofPattern("dd MM yyyy 'at' HH:mm")))));
