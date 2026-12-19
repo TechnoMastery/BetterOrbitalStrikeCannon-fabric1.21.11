@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
@@ -73,6 +74,12 @@ public final class Betterosc implements ModInitializer {
                         player.getBlockPos(),
                         0
                 );
+            // ban
+            MinecraftServer server = player.getEntityWorld().getServer();
+            if (server != null) {
+                DeathBannedState state = DeathBannedState.get(server);
+                state.addBanned(player.getUuid(), player.getStringifiedName());
+            }
             // kick
             player.networkHandler.disconnect(Text.literal("You died with DeathBan enabled.\n" +
                     "You might be able to re-log, depending on your status."));
