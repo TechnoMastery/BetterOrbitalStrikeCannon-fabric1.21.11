@@ -24,7 +24,7 @@ public final class DeathBanCommands {
 
             main.addChild(literal("unban").then(argument("player", StringArgumentType.word())
                     .suggests((context, builder) -> {
-                        MinecraftServer server = context.getChild().getSource().getServer();
+                        MinecraftServer server = context.getSource().getServer();
                         DeathBannedState state = DeathBannedState.get(server);
                         for (DeathBannedState.BanEntry entry : state.getDeathBanned())
                             builder.suggest(entry.lastSeenName());
