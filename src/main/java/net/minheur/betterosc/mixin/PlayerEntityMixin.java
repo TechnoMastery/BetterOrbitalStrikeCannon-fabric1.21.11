@@ -7,9 +7,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 import net.minheur.betterosc.config.BetterOscConfig;
-import net.minheur.betterosc.deathban.DeathBannedState;
 import net.minheur.betterosc.mafia.MafiaPlayersState;
-import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,7 +31,6 @@ public abstract class PlayerEntityMixin {
         MinecraftServer server = world.getServer();
         if (server == null) return;
         MafiaPlayersState state = MafiaPlayersState.get(server);
-        DeathBannedState bannedState = DeathBannedState.get(server);
 
         // check if already dead
         if (state.shallDie(uuid)) {
@@ -61,7 +58,6 @@ public abstract class PlayerEntityMixin {
             public void run() {
                 ServerPlayerEntity current = server.getPlayerManager().getPlayer(uuid);
                 if (current == null || current != player) {
-                    if (bannedState.isBanned(uuid)) return;
                     state.flagDeath(uuid);
                     return;
                 }
@@ -75,12 +71,9 @@ public abstract class PlayerEntityMixin {
                 server.execute(() -> {
                     if (state.shallDie(uuid)) return; // already logged out
                     ServerPlayerEntity current = server.getPlayerManager().getPlayer(uuid);
-                    if (current == null || current != player) {
-                        if (!bannedState.isBanned(uuid))
-                            state.flagDeath(uuid);
-                    }
+                    if (current == null || current != player) state.flagDeath(uuid);
                     else if (player.isAlive()) player.damage(serverWorld, serverWorld.getDamageSources().outOfWorld(), 10000f);
-                    else if (!bannedState.isBanned(uuid)) state.flagDeath(uuid);
+                    else state.flagDeath(uuid);
                 });
             }
         }, 7000);
