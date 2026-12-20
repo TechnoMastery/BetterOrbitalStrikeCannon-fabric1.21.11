@@ -23,6 +23,7 @@ import net.minheur.betterosc.deathban.DeathBanCommands;
 import net.minheur.betterosc.deathban.DeathBanType;
 import net.minheur.betterosc.deathban.DeathBannedState;
 import net.minheur.betterosc.mafia.MafiaCommands;
+import net.minheur.betterosc.mafia.MafiaPlayersState;
 import net.minheur.betterosc.plugin.DefaultRecipesHandler;
 import net.minheur.betterosc.plugin.CommandCrafterPlugin;
 import org.jspecify.annotations.NonNull;
@@ -80,9 +81,21 @@ public final class Betterosc implements ModInitializer {
                 );
             // ban
             MinecraftServer server = player.getEntityWorld().getServer();
+            UUID uuid = player.getUuid();
             if (server != null) {
                 DeathBannedState state = DeathBannedState.get(server);
-                state.addBanned(player.getUuid(), player.getStringifiedName());
+                state.addBanned(uuid, player.getStringifiedName());
+
+                // if mafia & not immune : remove (no double kill)
+                MafiaPlayersState mafiaState = MafiaPlayersState.get(server);
+                if (mafiaState.isMafiaPlayer(uuid) && !mafiaState.isImmune(uuid) && // is mafia & not immune
+                        // if leaders immune, check not leader
+                        !(BetterOscConfig.immuneMafiaLeaders.get() && mafiaState.isMafiaLeader(uuid))) {
+                    // remove leader
+                    if (mafiaState.isMafiaLeader(uuid)) mafiaState.removeMafiaLeader(uuid);
+                    // remove mafia
+                    mafiaState.removeMafiaPlayer(uuid);
+                }
             }
             // kick
             player.networkHandler.disconnect(Text.literal("You died with DeathBan enabled.\n" +
