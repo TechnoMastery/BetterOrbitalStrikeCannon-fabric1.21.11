@@ -13,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldEvents;
@@ -112,6 +113,7 @@ public final class Betterosc implements ModInitializer {
             server.execute(() -> {
                 player.sendMessage(Text.literal("Thank you for using BetterOSC !"));
                 player.sendMessage(Text.literal("You can join our discord here !")
+                                .formatted(Formatting.BLUE)
                         .styled(style -> style.withClickEvent(new ClickEvent.OpenUrl(
                                 URI.create("https://discord.gg/Hvr5Pa22NW")
                         )).withUnderline(true)));
