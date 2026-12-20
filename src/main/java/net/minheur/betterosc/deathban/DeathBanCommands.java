@@ -37,7 +37,7 @@ public final class DeathBanCommands {
                         // get actual target
                         UUID target = null;
                         for (DeathBannedState.BanEntry entry : state.getDeathBanned())
-                            if (entry.lastSeenName().equals(targetedPlayerName)) {
+                            if (entry.lastSeenName().equalsIgnoreCase(targetedPlayerName)) {
                                 target = entry.uuid();
                                 break;
                             }
