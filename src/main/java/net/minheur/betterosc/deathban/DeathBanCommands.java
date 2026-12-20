@@ -24,7 +24,7 @@ public final class DeathBanCommands {
 
             main.addChild(literal("unban").then(argument("player", StringArgumentType.word())
                     .suggests((context, builder) -> {
-                        MinecraftServer server = context.getChild().getSource().getServer();
+                        MinecraftServer server = context.getSource().getServer();
                         DeathBannedState state = DeathBannedState.get(server);
                         for (DeathBannedState.BanEntry entry : state.getDeathBanned())
                             builder.suggest(entry.lastSeenName());
@@ -37,7 +37,7 @@ public final class DeathBanCommands {
                         // get actual target
                         UUID target = null;
                         for (DeathBannedState.BanEntry entry : state.getDeathBanned())
-                            if (entry.lastSeenName().equals(targetedPlayerName)) {
+                            if (entry.lastSeenName().equalsIgnoreCase(targetedPlayerName)) {
                                 target = entry.uuid();
                                 break;
                             }
@@ -51,6 +51,15 @@ public final class DeathBanCommands {
                         source.getSource().sendFeedback(() -> Text.literal("Successfully unbanned " + targetedPlayerName + " !"), true);
                         return 1;
             })).build());
+            main.addChild(literal("unbanAll").executes(source -> {
+                MinecraftServer server = source.getSource().getServer();
+                DeathBannedState state = DeathBannedState.get(server);
+                int amount = state.getDeathBanned().size();
+                for (DeathBannedState.BanEntry entry : state.getDeathBanned()) // .getDeathBanned() is a copy
+                    state.unban(entry.uuid()); // we can modify original without bugging the thing out
+                source.getSource().sendFeedback(() -> Text.literal("Unbanned " + amount + " players !"), true);
+                return 1;
+            }).build());
 
             main.addChild(literal("tag").then(argument("player", EntityArgumentType.player())
                     .executes(source -> {
