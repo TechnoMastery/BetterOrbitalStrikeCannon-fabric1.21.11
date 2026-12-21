@@ -64,6 +64,7 @@ public abstract class PlayerManagerMixin {
                 if (unbanTime.isBefore(LocalDateTime.now())) {
                     // unban
                     state.unban(targetUUID);
+                    return; // let player log in
                 }
                 ci.setReturnValue(Text.literal("You died and are now banned.")
                         .append(Text.literal("You will get unbanned the "))
