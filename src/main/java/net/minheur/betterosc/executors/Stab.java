@@ -7,7 +7,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -18,13 +17,12 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.UsedItemsState;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Optional;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
@@ -53,7 +51,7 @@ public final class Stab {
     public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
         return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new Handle() {
             @Override
-            protected boolean execute() {
+            protected Optional<ActionResult> execute() {
                 int x, z;
                 ServerWorld targetWorld;
 
@@ -69,7 +67,7 @@ public final class Stab {
                     targetWorld = server.getWorld(key);
                 } else {
                     HitResult hitResult = player.raycast(500.0f, 0.0f, false);
-                    if (hitResult.getType() != HitResult.Type.BLOCK) return false;
+                    if (hitResult.getType() != HitResult.Type.BLOCK) return Optional.of(ActionResult.PASS);
                     BlockPos hitBlock = ((BlockHitResult) hitResult).getBlockPos();
 
                     x = hitBlock.getX();
@@ -86,7 +84,7 @@ public final class Stab {
                         server.execute(() -> spawn(finalWorld, x, z));
                     }
                 }, delay));
-                return true;
+                return Optional.empty();
             }
         });
     }

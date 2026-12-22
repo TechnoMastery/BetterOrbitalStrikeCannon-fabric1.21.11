@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public final class ExecutorsHelpers {
@@ -93,9 +94,9 @@ public final class ExecutorsHelpers {
             usedItemsState.unmarkCasted(itemUUID);
             usedItemsState.markUsed(itemUUID);
 
-            boolean returnPass = action.apply(player, itemUUID, nbt, hand, stack, world, server);
+            Optional<ActionResult> result = action.apply(player, itemUUID, nbt, hand, stack, world, server);
             Betterosc.breakOrbitalCallItem(player, hand, stack);
-            return returnPass ? ActionResult.PASS : ActionResult.SUCCESS;
+            return result.orElse(ActionResult.SUCCESS);
         } else {
             usedItemsState.markCasted(itemUUID);
             return ActionResult.PASS;
@@ -139,7 +140,7 @@ public final class ExecutorsHelpers {
         }
     }
 
-    public static abstract class Handle implements Runnable {
+    public static abstract class Handle {
         protected ServerPlayerEntity player;
         protected UUID itemUUID;
         protected NbtCompound nbt;
@@ -148,9 +149,7 @@ public final class ExecutorsHelpers {
         protected ServerWorld world;
         protected MinecraftServer server;
 
-        private boolean returnsPass = false;
-
-        public boolean apply(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack, ServerWorld world, MinecraftServer server) {
+        public Optional<ActionResult> apply(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack, ServerWorld world, MinecraftServer server) {
             this.player = player;
             this.itemUUID = itemUUID;
             this.nbt = nbt;
@@ -158,16 +157,10 @@ public final class ExecutorsHelpers {
             this.stack = stack;
             this.world = world;
             this.server = server;
-            run();
-            return returnsPass;
+            return execute();
         }
 
-        @Override
-        public void run() {
-            if (!execute()) returnsPass = true;
-        }
-
-        protected abstract boolean execute();
+        protected abstract Optional<ActionResult> execute();
 
     }
 

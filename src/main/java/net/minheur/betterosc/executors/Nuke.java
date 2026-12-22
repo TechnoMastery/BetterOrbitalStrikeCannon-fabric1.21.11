@@ -18,10 +18,7 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
-import java.util.Arrays;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.UUID;
+import java.util.*;
 
 import static net.minheur.betterosc.executors.ExecutorsHelpers.*;
 
@@ -50,9 +47,9 @@ public final class Nuke {
 
         return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new Handle() {
             @Override
-            public boolean execute() {
+            public Optional<ActionResult> execute() {
                 ResultXZDim resultXZDim = getXZDim(nbt, world, player);
-                if (resultXZDim.returnsPass()) return false;
+                if (resultXZDim.returnsPass()) return Optional.of(ActionResult.PASS);
                 int x = resultXZDim.x(), z = resultXZDim.z();
                 ServerWorld targetWorld = resultXZDim.targetWorld();
 
@@ -65,7 +62,7 @@ public final class Nuke {
                         server.execute(() -> spawn(targetWorld, x, z, ringAmount));
                     }
                 }, delay));
-                return true;
+                return Optional.empty();
             }
         });
     }
