@@ -28,10 +28,7 @@ import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
-import java.util.Set;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.UUID;
+import java.util.*;
 
 import static net.minheur.betterosc.executors.ExecutorsHelpers.worldXYZNbt;
 
@@ -55,66 +52,54 @@ public final class TpStasis {
     }
 
     public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        ServerWorld world = player.getEntityWorld();
-        MinecraftServer server = world.getServer();
-        if (server == null) return ActionResult.PASS;
-        UsedItemsState usedItemsState = UsedItemsState.get(server);
+        return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new ExecutorsHelpers.Handle() {
+            @Override
+            protected Optional<ActionResult> execute() {
+                Integer x = nbt.getInt("x").orElse(null);
+                Integer y = nbt.getInt("y").orElse(null);
+                Integer z = nbt.getInt("z").orElse(null);
 
-        if (!usedItemsState.isCasted(itemUUID)) {
-            usedItemsState.markCasted(itemUUID);
+                String worldKey = nbt.getString("dim", null);
+                if (worldKey == null) return Optional.of(ActionResult.PASS);
+                ServerWorld targetWorld = server.getWorld(RegistryKey.of(
+                        RegistryKeys.WORLD,
+                        Identifier.of(worldKey)
+                ));
 
-            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
-            usedItemsState.markUsed(itemUUID);
+                String type = nbt.getString("oc_type").orElse("");
 
-            Integer x = nbt.getInt("x").orElse(null);
-            Integer y = nbt.getInt("y").orElse(null);
-            Integer z = nbt.getInt("z").orElse(null);
+                ServerPlayerEntity tpTarget = switch (type) {
+                    case TYPE_FIXED -> {
+                        String targetUUID = nbt.getString("target").orElse(null);
+                        if (targetUUID == null) yield player;
+                        yield server.getPlayerManager().getPlayer(UUID.fromString(targetUUID));
+                    }
+                    case TYPE_MOBILE -> player;
+                    default -> null;
+                };
 
-            String worldKey = nbt.getString("dim", null);
-            if (worldKey == null) return ActionResult.PASS;
-            ServerWorld targetWorld = server.getWorld(RegistryKey.of(
-                    RegistryKeys.WORLD,
-                    Identifier.of(worldKey)
-            ));
+                if (tpTarget == null || targetWorld == null) return Optional.of(ActionResult.PASS);
 
-            String type = nbt.getString("oc_type").orElse("");
+                HitResult hitResults = player.raycast(256.0f, 0.0f, false);
+                if (hitResults.getType() == HitResult.Type.BLOCK) {
+                    BlockPos tpPos = ((BlockHitResult) hitResults).getBlockPos();
+                    if (x == null) x = tpPos.getX();
+                    if (y == null) y = tpPos.getY();
+                    if (z == null) z = tpPos.getZ();
+                } else if (x == null || y == null || z == null) return Optional.of(ActionResult.PASS);
 
-            ServerPlayerEntity tpTarget = switch (type) {
-                case TYPE_FIXED -> {
-                    String targetUUID = nbt.getString("target").orElse(null);
-                    if (targetUUID == null) yield player;
-                    yield server.getPlayerManager().getPlayer(UUID.fromString(targetUUID));
-                }
-                case TYPE_MOBILE -> player;
-                default -> null;
-            };
+                Integer finalX = x, finalY = y, finalZ = z;
 
-            if (tpTarget == null || targetWorld == null) return ActionResult.PASS;
-
-            HitResult hitResults = player.raycast(256.0f, 0.0f, false);
-            if (hitResults.getType() == HitResult.Type.BLOCK) {
-                BlockPos tpPos = ((BlockHitResult) hitResults).getBlockPos();
-                if (x == null) x = tpPos.getX();
-                if (y == null) y = tpPos.getY();
-                if (z == null) z = tpPos.getZ();
-            } else if (x == null || y == null || z == null) return ActionResult.PASS;
-
-            Integer finalX = x, finalY = y, finalZ = z;
-
-            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
-            server.execute(() -> new Timer().schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    server.execute(() -> tp(targetWorld, tpTarget, finalX, finalY, finalZ));
-                }
-            }, delay));
-
-            return ActionResult.PASS;
-        } else {
-            usedItemsState.unmarkCasted(itemUUID);
-            Betterosc.breakOrbitalCallItem(player, hand, stack);
-            return ActionResult.SUCCESS;
-        }
+                long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
+                server.execute(() -> new Timer().schedule(new TimerTask() {
+                    @Override
+                    public void run() {
+                        server.execute(() -> tp(targetWorld, tpTarget, finalX, finalY, finalZ));
+                    }
+                }, delay));
+                return Optional.empty();
+            }
+        });
     }
 
     public static void tp(@NonNull ServerWorld targetWorld, @NonNull ServerPlayerEntity player, int x, int y, int z) {
