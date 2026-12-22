@@ -144,6 +144,7 @@ public class CommandCrafterPlugin {
                 if (amount == null) yield Wolves.createFixed(crafter.getUuid());
                 yield Wolves.createFixed(crafter.getUuid(), amount.getAsInt());
             }
+            case InstantCart.TYPE -> InstantCart.create();
             default -> null;
         };
     }
