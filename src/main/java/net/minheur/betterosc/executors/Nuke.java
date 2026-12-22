@@ -6,7 +6,6 @@ import net.minecraft.entity.TntEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -14,17 +13,12 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
-import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.UsedItemsState;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
-import java.util.Arrays;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.UUID;
+import java.util.*;
 
 import static net.minheur.betterosc.executors.ExecutorsHelpers.*;
 
@@ -50,39 +44,27 @@ public final class Nuke {
     }
 
     public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        ServerWorld world = player.getEntityWorld();
-        MinecraftServer server = world.getServer();
-        if (server == null) return ActionResult.PASS;
-        UsedItemsState usedItemsState = UsedItemsState.get(server);
 
-        if (!usedItemsState.isCasted(itemUUID)) {
-            usedItemsState.markCasted(itemUUID);
+        return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new Handle() {
+            @Override
+            public Optional<ActionResult> execute() {
+                ResultXZDim resultXZDim = getXZDim(nbt, world, player);
+                if (resultXZDim.returnsPass()) return Optional.of(ActionResult.PASS);
+                int x = resultXZDim.x(), z = resultXZDim.z();
+                ServerWorld targetWorld = resultXZDim.targetWorld();
 
-            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
-            usedItemsState.markUsed(itemUUID);
+                int ringAmount = nbt.getInt("ring_amount").orElse(BetterOscConfig.nukeRingAmount.get());
+                long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
-            ResultXZDim resultXZDim = getXZDim(nbt, world, player);
-            if (resultXZDim.returnsPass()) return ActionResult.PASS;
-            int x = resultXZDim.x(), z = resultXZDim.z();
-            ServerWorld targetWorld = resultXZDim.targetWorld();
-
-            int ringAmount = nbt.getInt("ring_amount").orElse(BetterOscConfig.nukeRingAmount.get());
-            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
-
-            server.execute(() -> new Timer().schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    server.execute(() -> spawn(targetWorld, x, z, ringAmount));
-                }
-            }, delay));
-
-            return ActionResult.PASS;
-
-        } else {
-            usedItemsState.unmarkCasted(itemUUID);
-            Betterosc.breakOrbitalCallItem(player, hand, stack);
-            return ActionResult.SUCCESS;
-        }
+                server.execute(() -> new Timer().schedule(new TimerTask() {
+                    @Override
+                    public void run() {
+                        server.execute(() -> spawn(targetWorld, x, z, ringAmount));
+                    }
+                }, delay));
+                return Optional.empty();
+            }
+        });
     }
 
     public static void spawn(World world, int centerX, int centerZ, int ringAmount) {

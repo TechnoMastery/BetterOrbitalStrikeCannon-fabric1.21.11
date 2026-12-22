@@ -10,18 +10,16 @@ import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.UsedItemsState;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
@@ -55,44 +53,29 @@ public final class Wolves {
         return createFixed(null);
     }
 
-    public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack, boolean mobile) {
-        ServerWorld world = player.getEntityWorld();
-        MinecraftServer server = world.getServer();
-        if (server == null) return ActionResult.PASS;
-        UsedItemsState usedItemsState = UsedItemsState.get(server);
+    public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
+        return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new ExecutorsHelpers.Handle() {
+            @Override
+            protected Optional<ActionResult> execute() {
+                int amount = nbt.getInt("wolf_amount").orElse(BetterOscConfig.wolfAmount.get());
+                if (amount <= 0) amount = BetterOscConfig.wolfAmount.get();
+                final int finalAmount = amount;
 
-        if (!usedItemsState.isCasted(itemUUID)) {
-            usedItemsState.markCasted(itemUUID);
+                long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
-            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
-            usedItemsState.markUsed(itemUUID);
-
-            int amount = nbt.getInt("wolf_amount").orElse(BetterOscConfig.wolfAmount.get());
-            if (amount <= 0) amount = BetterOscConfig.wolfAmount.get();
-            final int finalAmount = amount;
-
-            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
-
-            ServerPlayerEntity target;
-            if (mobile) target = player;
-            else {
                 UUID targetUUID = UUID.fromString(nbt.getString("target").orElse(player.getUuidAsString()));
-                target = world.getServer().getPlayerManager().getPlayer(targetUUID);
-            }
-            final ServerPlayerEntity finalTarget = target == null ? player : target;
+                ServerPlayerEntity target = server.getPlayerManager().getPlayer(targetUUID);
+                final ServerPlayerEntity finalTarget = target == null ? player : target;
 
-            server.execute(() -> (new Timer()).schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    server.execute(() -> spawn(finalTarget, finalAmount));
-                }
-            }, delay));
-            return ActionResult.PASS;
-        } else {
-            usedItemsState.unmarkCasted(itemUUID);
-            Betterosc.breakOrbitalCallItem(player, hand, stack);
-            return ActionResult.SUCCESS;
-        }
+                server.execute(() -> (new Timer()).schedule(new TimerTask() {
+                    @Override
+                    public void run() {
+                        server.execute(() -> spawn(finalTarget, finalAmount));
+                    }
+                }, delay));
+                return Optional.empty();
+            }
+        });
     }
 
     public static void spawn(@NonNull ServerPlayerEntity player, int amount) {

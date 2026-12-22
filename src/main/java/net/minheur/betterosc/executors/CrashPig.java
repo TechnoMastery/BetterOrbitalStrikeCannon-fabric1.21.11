@@ -24,6 +24,7 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
@@ -53,52 +54,42 @@ public final class CrashPig {
     }
 
     public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        ServerWorld world = player.getEntityWorld();
-        MinecraftServer server = world.getServer();
-        if (server == null) return ActionResult.PASS;
-        UsedItemsState usedItemsState = UsedItemsState.get(server);
+        return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new ExecutorsHelpers.Handle() {
+            @Override
+            protected Optional<ActionResult> execute() {
+                if (!BetterOscConfig.allowPig.get()) return Optional.of(ActionResult.PASS);
 
-        if (!usedItemsState.isCasted(itemUUID)) {
-            usedItemsState.markCasted(itemUUID);
+                int amount = nbt.getInt("pig_amount").orElse(BetterOscConfig.pigAmount.get());
+                if (amount <= 0) amount = BetterOscConfig.pigAmount.get();
+                final int finalAmount = amount;
 
-            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
-            usedItemsState.markUsed(itemUUID);
-            if (!BetterOscConfig.allowPig.get()) return ActionResult.PASS;
+                int x = nbt.getInt("x").orElse(player.getBlockX());
+                int y = nbt.getInt("y").orElse(player.getBlockY());
+                int z = nbt.getInt("z").orElse(player.getBlockZ());
 
-            int amount = nbt.getInt("pig_amount").orElse(BetterOscConfig.pigAmount.get());
-            if (amount <= 0) amount = BetterOscConfig.pigAmount.get();
-            final int finalAmount = amount;
+                long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
-            int x = nbt.getInt("x").orElse(player.getBlockX());
-            int y = nbt.getInt("y").orElse(player.getBlockY());
-            int z = nbt.getInt("z").orElse(player.getBlockZ());
-
-            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
-
-            // getting target world
-            ServerWorld targetWorld = null;
-            String targetWorldKeyString = nbt.getString("dim", null);
-            if (targetWorldKeyString != null) {
-                RegistryKey<World> key = RegistryKey.of(
-                        RegistryKeys.WORLD,
-                        Identifier.of(targetWorldKeyString)
-                );
-                targetWorld = server.getWorld(key);
-            }
-            final ServerWorld finalWorld = targetWorld == null ? world : targetWorld;
-
-            server.execute(() -> (new Timer()).schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    server.execute(() -> spawn(finalWorld, x, y, z, finalAmount));
+                // getting target world
+                ServerWorld targetWorld = null;
+                String targetWorldKeyString = nbt.getString("dim", null);
+                if (targetWorldKeyString != null) {
+                    RegistryKey<World> key = RegistryKey.of(
+                            RegistryKeys.WORLD,
+                            Identifier.of(targetWorldKeyString)
+                    );
+                    targetWorld = server.getWorld(key);
                 }
-            }, delay));
-            return ActionResult.PASS;
-        } else {
-            usedItemsState.unmarkCasted(itemUUID);
-            Betterosc.breakOrbitalCallItem(player, hand, stack);
-            return ActionResult.SUCCESS;
-        }
+                final ServerWorld finalWorld = targetWorld == null ? world : targetWorld;
+
+                server.execute(() -> (new Timer()).schedule(new TimerTask() {
+                    @Override
+                    public void run() {
+                        server.execute(() -> spawn(finalWorld, x, y, z, finalAmount));
+                    }
+                }, delay));
+                return Optional.empty();
+            }
+        });
     }
 
     public static void spawn(@NonNull ServerWorld world, int x, int y, int z, int amount) {

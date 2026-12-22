@@ -58,8 +58,7 @@ public final class ExecutorHandler {
                     case Stab.TYPE_FIXED, Stab.TYPE_MOBILE -> Stab.handle(serverPlayer, uuid, nbt, hand, stack);
                     case TpStasis.TYPE_FIXED, TpStasis.TYPE_MOBILE ->
                             TpStasis.handle(serverPlayer, uuid, nbt, hand, stack);
-                    case Wolves.TYPE_MOBILE -> Wolves.handle(serverPlayer, uuid, nbt, hand, stack, true);
-                    case Wolves.TYPE_FIXED -> Wolves.handle(serverPlayer, uuid, nbt, hand, stack, false);
+                    case Wolves.TYPE_MOBILE, Wolves.TYPE_FIXED -> Wolves.handle(serverPlayer, uuid, nbt, hand, stack);
                     case Darkness.TYPE -> Darkness.handle(serverPlayer, uuid, nbt, hand, stack);
                     case CrashPig.TYPE -> CrashPig.handle(serverPlayer, uuid, nbt, hand, stack);
                     case InstantCart.TYPE -> InstantCart.handle(serverPlayer, uuid, hand, stack);
