@@ -10,11 +10,16 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minheur.betterosc.Betterosc;
+import net.minheur.betterosc.UsedItemsState;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -76,6 +81,28 @@ public final class ExecutorsHelpers {
         return world.getBottomY();
     }
 
+    static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand,
+                               ItemStack stack, Handle action) {
+        ServerWorld world = player.getEntityWorld();
+        MinecraftServer server = world.getServer();
+        if (server == null) return ActionResult.PASS;
+        UsedItemsState usedItemsState = UsedItemsState.get(server);
+
+        if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
+
+        if (usedItemsState.isCasted(itemUUID)) {
+            usedItemsState.unmarkCasted(itemUUID);
+            usedItemsState.markUsed(itemUUID);
+
+            boolean returnPass = action.apply(player, itemUUID, nbt, hand, stack, world, server);
+            Betterosc.breakOrbitalCallItem(player, hand, stack);
+            return returnPass ? ActionResult.PASS : ActionResult.SUCCESS;
+        } else {
+            usedItemsState.markCasted(itemUUID);
+            return ActionResult.PASS;
+        }
+    }
+
     @Contract("_, _, _ -> new")
     static @NonNull ResultXZDim getXZDim(@NonNull NbtCompound nbt, ServerWorld world, ServerPlayerEntity player) {
         int x, z;
@@ -111,6 +138,38 @@ public final class ExecutorsHelpers {
         public static @NonNull ResultXZDim getPass() {
             return new ResultXZDim(0, 0, null, true);
         }
+    }
+
+    public static abstract class Handle implements Runnable {
+        protected ServerPlayerEntity player;
+        protected UUID itemUUID;
+        protected NbtCompound nbt;
+        protected Hand hand;
+        protected ItemStack stack;
+        protected ServerWorld world;
+        protected MinecraftServer server;
+
+        private boolean returnsPass = false;
+
+        public boolean apply(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack, ServerWorld world, MinecraftServer server) {
+            this.player = player;
+            this.itemUUID = itemUUID;
+            this.nbt = nbt;
+            this.hand = hand;
+            this.stack = stack;
+            this.world = world;
+            this.server = server;
+            run();
+            return returnsPass;
+        }
+
+        @Override
+        public void run() {
+            if (!execute()) returnsPass = true;
+        }
+
+        protected abstract boolean execute();
+
     }
 
 }
