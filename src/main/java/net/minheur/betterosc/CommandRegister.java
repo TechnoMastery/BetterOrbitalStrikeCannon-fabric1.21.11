@@ -88,18 +88,18 @@ public final class CommandRegister {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             int duration = BetterOscConfig.darknessDuration.get();
             int radius = BetterOscConfig.darknessRadius.get();
-            Darkness.apply(user, radius, duration);
+            Darkness.applyDarkness(user, radius, duration);
             source.getSource().sendFeedback(() -> Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY), true);
             return 1;
         }).then(argument("duration", IntegerArgumentType.integer()).executes(source -> { // DARKNESS - duration
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             int radius = BetterOscConfig.darknessRadius.get();
-            Darkness.apply(user, radius, intTo1(source, "duration"));
+            Darkness.applyDarkness(user, radius, intTo1(source, "duration"));
             source.getSource().sendFeedback(() -> Text.literal("Darkness applied for " + intTo1(source, "duration") + "s in " + radius + " blocks.").formatted(Formatting.DARK_GRAY), true);
             return 1;
         }).then(argument("radius", IntegerArgumentType.integer()).executes(source -> { // DARKNESS - duration & radius
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            Darkness.apply(user, intTo1(source, "radius"), intTo1(source, "duration"));
+            Darkness.applyDarkness(user, intTo1(source, "radius"), intTo1(source, "duration"));
             source.getSource().sendFeedback(() -> Text.literal("Darkness applied for " + intTo1(source, "duration") + "s in " + intTo1(source, "radius") + " blocks.").formatted(Formatting.DARK_GRAY), true);
             return 1;
         }))).build());

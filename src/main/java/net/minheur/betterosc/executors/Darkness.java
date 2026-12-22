@@ -7,18 +7,15 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.UsedItemsState;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
@@ -46,39 +43,27 @@ public final class Darkness {
     }
 
     public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        ServerWorld world = player.getEntityWorld();
-        MinecraftServer server = world.getServer();
-        if (server == null) return ActionResult.PASS;
-        UsedItemsState usedItemsState = UsedItemsState.get(server);
+        return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new ExecutorsHelpers.Handle() {
+            @Override
+            protected Optional<ActionResult> execute() {
+                Integer radius = nbt.getInt("radius").orElse(null);
+                Integer duration = nbt.getInt("duration").orElse(null);
 
-        if (!usedItemsState.isCasted(itemUUID)) {
-            usedItemsState.markCasted(itemUUID);
+                if (radius == null || duration == null) return Optional.of(ActionResult.PASS);
 
-            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
-            usedItemsState.markUsed(itemUUID);
-
-            Integer radius = nbt.getInt("radius").orElse(null);
-            Integer duration = nbt.getInt("duration").orElse(null);
-
-            if (radius == null || duration == null) return ActionResult.PASS;
-
-            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
-            server.execute(() -> new Timer().schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    server.execute(() -> apply(player, radius, duration));
-                }
-            }, delay));
-
-            return ActionResult.PASS;
-        } else {
-            usedItemsState.unmarkCasted(itemUUID);
-            Betterosc.breakOrbitalCallItem(player, hand, stack);
-            return ActionResult.SUCCESS;
-        }
+                long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
+                server.execute(() -> new Timer().schedule(new TimerTask() {
+                    @Override
+                    public void run() {
+                        server.execute(() -> applyDarkness(player, radius, duration));
+                    }
+                }, delay));
+                return Optional.empty();
+            }
+        });
     }
 
-    public static void apply(ServerPlayerEntity user, int radius, int duration) {
+    public static void applyDarkness(@NonNull ServerPlayerEntity user, int radius, int duration) {
         for (ServerPlayerEntity player : user.getEntityWorld().getPlayers()) {
             if (player == user) continue;
 
