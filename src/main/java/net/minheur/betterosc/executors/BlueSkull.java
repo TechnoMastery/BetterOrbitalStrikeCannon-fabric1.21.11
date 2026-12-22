@@ -7,7 +7,6 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -16,13 +15,12 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
-import net.minheur.betterosc.Betterosc;
-import net.minheur.betterosc.UsedItemsState;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Optional;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
@@ -56,44 +54,33 @@ public final class BlueSkull {
     }
 
     public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        ServerWorld world = player.getEntityWorld();
-        MinecraftServer server = world.getServer();
-        if (server == null) return ActionResult.PASS;
-        UsedItemsState usedItemsState = UsedItemsState.get(server);
+        return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new Handle() {
+            @Override
+            protected Optional<ActionResult> execute() {
+                ResultXZDim resultXZDim = getXZDim(nbt, world, player);
+                if (resultXZDim.returnsPass()) return Optional.of(ActionResult.PASS);
+                int x = resultXZDim.x(), z = resultXZDim.z();
+                ServerWorld targetWorld = resultXZDim.targetWorld();
 
-        if (!usedItemsState.isCasted(itemUUID)) {
-            usedItemsState.markCasted(itemUUID);
+                int skullAmount = nbt.getInt("skullAmount").orElse(BetterOscConfig.witherSkullAmount.get());
+                double maxSkullAngle = nbt.getDouble("skullAngle").orElse(BetterOscConfig.witherMaximumAngle.get());
+                long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
-            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
-            usedItemsState.markUsed(itemUUID);
+                int waves = nbt.getInt("waves").orElse(BetterOscConfig.witherWavesAmount.get());
+                long waveDelay = (long) (nbt.getDouble("waveDelay").orElse(BetterOscConfig.witherWaveDelay.get()) * 1000.0f);
 
-            ResultXZDim resultXZDim = getXZDim(nbt, world, player);
-            if (resultXZDim.returnsPass()) return ActionResult.PASS;
-            int x = resultXZDim.x(), z = resultXZDim.z();
-            ServerWorld targetWorld = resultXZDim.targetWorld();
-
-            int skullAmount = nbt.getInt("skullAmount").orElse(BetterOscConfig.witherSkullAmount.get());
-            double maxSkullAngle = nbt.getDouble("skullAngle").orElse(BetterOscConfig.witherMaximumAngle.get());
-            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
-
-            int waves = nbt.getInt("waves").orElse(BetterOscConfig.witherWavesAmount.get());
-            long waveDelay = (long) (nbt.getDouble("waveDelay").orElse(BetterOscConfig.witherWaveDelay.get()) * 1000.0f);
-
-            server.execute(() -> {
-                for (int wave = 0; wave < waves; wave++)
-                    new Timer().schedule(new TimerTask() {
-                        @Override
-                        public void run() {
-                            server.execute(() -> spawn(targetWorld, x, z, skullAmount, maxSkullAngle));
-                        }
-                    }, delay + (wave * waveDelay));
-            });
-            return ActionResult.PASS;
-        } else {
-            usedItemsState.unmarkCasted(itemUUID);
-            Betterosc.breakOrbitalCallItem(player, hand, stack);
-            return ActionResult.SUCCESS;
-        }
+                server.execute(() -> {
+                    for (int wave = 0; wave < waves; wave++)
+                        new Timer().schedule(new TimerTask() {
+                            @Override
+                            public void run() {
+                                server.execute(() -> spawn(targetWorld, x, z, skullAmount, maxSkullAngle));
+                            }
+                        }, delay + (wave * waveDelay));
+                });
+                return Optional.empty();
+            }
+        });
     }
 
     public static void spawn(@NonNull World world, int centerX, int centerZ, int skullCount, double maximumSkullAngle) {
