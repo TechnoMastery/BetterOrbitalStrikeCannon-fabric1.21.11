@@ -1,0 +1,21 @@
+{
+  "id": "osc:cart",
+  "result": {
+    "id": "custom:insta_cart",
+    "extra": {}
+  },
+  "ingredients": [
+    {
+      "id": "minecraft:fishing_rod",
+      "match": {
+        "forbidden": [
+          "components.minecraft:custom_data.oc_type"
+        ]
+      }
+    },
+    {
+      "id": "minecraft:tnt_minecart",
+      "count": 5
+    }
+  ]
+}

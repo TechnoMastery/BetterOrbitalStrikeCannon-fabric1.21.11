@@ -144,7 +144,8 @@ public class CommandCrafterPlugin {
                 if (amount == null) yield Wolves.createFixed(crafter.getUuid());
                 yield Wolves.createFixed(crafter.getUuid(), amount.getAsInt());
             }
-            default -> throw new IllegalStateException("Did not found custom item type for " + result.getId());
+            case InstantCart.TYPE -> InstantCart.create();
+            default -> null;
         };
     }
 
