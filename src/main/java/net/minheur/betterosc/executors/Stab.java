@@ -51,57 +51,44 @@ public final class Stab {
     }
 
     public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
-        ServerWorld world = player.getEntityWorld();
-        MinecraftServer server = world.getServer();
-        if (server == null) return ActionResult.PASS;
-        UsedItemsState usedItemsState = UsedItemsState.get(server);
+        return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new Handle() {
+            @Override
+            protected boolean execute() {
+                int x, z;
+                ServerWorld targetWorld;
 
-        if (!usedItemsState.isCasted(itemUUID)) {
-            usedItemsState.markCasted(itemUUID);
+                if (nbt.getInt("x").isPresent()) {
+                    x = nbt.getInt("x").orElseThrow();
+                    z = nbt.getInt("z").orElseThrow();
 
-            if (usedItemsState.isUsed(itemUUID)) return ActionResult.PASS;
-            usedItemsState.markUsed(itemUUID);
+                    String targetWorldKeyString = nbt.getString("dim", null);
+                    RegistryKey<World> key = RegistryKey.of(
+                            RegistryKeys.WORLD,
+                            Identifier.of(targetWorldKeyString)
+                    );
+                    targetWorld = server.getWorld(key);
+                } else {
+                    HitResult hitResult = player.raycast(500.0f, 0.0f, false);
+                    if (hitResult.getType() != HitResult.Type.BLOCK) return false;
+                    BlockPos hitBlock = ((BlockHitResult) hitResult).getBlockPos();
 
-            int x, z;
-            ServerWorld targetWorld;
-
-            if (nbt.getInt("x").isPresent()) {
-                x = nbt.getInt("x").orElseThrow();
-                z = nbt.getInt("z").orElseThrow();
-
-                String targetWorldKeyString = nbt.getString("dim", null);
-                RegistryKey<World> key = RegistryKey.of(
-                        RegistryKeys.WORLD,
-                        Identifier.of(targetWorldKeyString)
-                );
-                targetWorld = server.getWorld(key);
-            } else {
-                HitResult hitResult = player.raycast(500.0f, 0.0f, false);
-                if (hitResult.getType() != HitResult.Type.BLOCK) return ActionResult.PASS;
-                BlockPos hitBlock = ((BlockHitResult) hitResult).getBlockPos();
-
-                x = hitBlock.getX();
-                z = hitBlock.getZ();
-                targetWorld = world;
-            }
-            final ServerWorld finalWorld = targetWorld == null ? world : targetWorld;
-
-            long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
-
-            server.execute(() -> new Timer().schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    server.execute(() -> spawn(finalWorld, x, z));
+                    x = hitBlock.getX();
+                    z = hitBlock.getZ();
+                    targetWorld = world;
                 }
-            }, delay));
+                final ServerWorld finalWorld = targetWorld == null ? world : targetWorld;
 
-            return ActionResult.PASS;
+                long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
 
-        } else {
-            usedItemsState.unmarkCasted(itemUUID);
-            Betterosc.breakOrbitalCallItem(player, hand, stack);
-            return ActionResult.SUCCESS;
-        }
+                server.execute(() -> new Timer().schedule(new TimerTask() {
+                    @Override
+                    public void run() {
+                        server.execute(() -> spawn(finalWorld, x, z));
+                    }
+                }, delay));
+                return true;
+            }
+        });
     }
 
     public static void spawn(@NonNull World world, int centerX, int centerZ) {
