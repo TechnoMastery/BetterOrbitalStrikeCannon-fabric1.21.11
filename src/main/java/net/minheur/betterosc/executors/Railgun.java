@@ -107,4 +107,29 @@ public final class Railgun {
             world.spawnEntity(arrow);
         }
     }
+    public static void fire360(@NonNull ServerPlayerEntity player, Vec3d playerEye, double spreadRadius) {
+        ServerWorld world = player.getEntityWorld();
+        double velocity = BetterOscConfig.railgunArrowVelocity.get() /2;
+        final int amount = 360;
+        for (int i = 0; i < amount; i++) {
+            // calc pos
+            double randomOffset = (random.nextDouble() - 0.5f) * spreadRadius * 2.0f;
+            double angleDeg = (double) (360 * i) / amount;
+            double angleRad = Math.toRadians(angleDeg) + randomOffset;
+            Vec3d direction = new Vec3d(
+                    Math.sin(angleRad), 0.0, -Math.cos(angleRad)
+            );
+            Vec3d spawnPos = playerEye.add(direction.multiply(1.0f));
+            // make
+            ArrowEntity arrow = new ArrowEntity(world, spawnPos.x, spawnPos.y, spawnPos.z, new ItemStack(Items.ARROW), null);
+            arrow.pickupType = PersistentProjectileEntity.PickupPermission.DISALLOWED;
+            arrow.setVelocity(direction.multiply(velocity));
+            arrow.setOwner(player);
+            arrow.setCritical(true);
+            arrow.setDamage(1500.0f);
+            arrow.setOnFireFor(Integer.MAX_VALUE);
+            // spawn
+            world.spawnEntity(arrow);
+        }
+    }
 }
