@@ -4,6 +4,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -96,7 +97,8 @@ public final class Railgun {
             double offsetZ = (random.nextDouble() - 0.5f) * spreadRadius * 2.0f;
             Vec3d spawnPos = playerEye.add(direction.multiply(3.0f));
             spawnPos = spawnPos.add(offsetX, offsetY, offsetZ);
-            ArrowEntity arrow = new ArrowEntity(world, spawnPos.x, spawnPos.y, spawnPos.z, player.getActiveItem(), null);
+            ArrowEntity arrow = new ArrowEntity(world, spawnPos.x, spawnPos.y, spawnPos.z, new ItemStack(Items.ARROW), null);
+            arrow.pickupType = PersistentProjectileEntity.PickupPermission.DISALLOWED;
             arrow.setVelocity(direction.multiply(velocity));
             arrow.setOwner(player);
             arrow.setCritical(true);
