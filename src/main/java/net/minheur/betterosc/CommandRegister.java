@@ -107,12 +107,12 @@ public final class CommandRegister {
     private static void buildSpawnRailgun(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("railgun").then(literal("straight").executes(source -> { // RAILGUN
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), BetterOscConfig.railgunSpreadRadius.get());
+            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), BetterOscConfig.railgunSpreadRadius.get(), BetterOscConfig.railgunStraightAmount.get());
             source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
             return 1;
         }).then(argument("radius", DoubleArgumentType.doubleArg()).executes(source -> { // RAILGUN - spread radius
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), DoubleArgumentType.getDouble(source, "radius"));
+            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), DoubleArgumentType.getDouble(source, "radius"), BetterOscConfig.railgunStraightAmount.get());
             source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
             return 1;
         }))).build());

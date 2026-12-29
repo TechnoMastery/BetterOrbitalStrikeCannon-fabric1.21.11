@@ -82,6 +82,11 @@ public final class Railgun {
             radius = 1.0F;
         final double finalRadius = radius;
 
+        final int arrowAmount = nbt.getInt("arrow_amount").orElse(
+                type.equals(TYPE_STRAIGHT) ? BetterOscConfig.railgunStraightAmount.get() :
+                        BetterOscConfig.railgun360Amount.get()
+        );
+
         HitResult result = player.raycast(10000.0F, 0.0F, false);
         if (result.getType() != HitResult.Type.BLOCK) return ActionResult.PASS;
 
@@ -92,14 +97,14 @@ public final class Railgun {
         if (type.equals(TYPE_STRAIGHT))
             server.execute(() -> new Timer().schedule(new TimerTask() {
                 public void run() {
-                    server.execute(() -> fireStraight(player, eyeCopy, directionCopy, finalRadius));
+                    server.execute(() -> fireStraight(player, eyeCopy, directionCopy, finalRadius, arrowAmount));
                 }
             }, delay));
         else
             server.execute(() -> new Timer().schedule(new TimerTask() {
                 @Override
                 public void run() {
-                    server.execute(() -> fire360(player, eyeCopy, finalRadius));
+                    server.execute(() -> fire360(player, eyeCopy, finalRadius, arrowAmount));
                 }
             }, delay));
 
@@ -109,11 +114,11 @@ public final class Railgun {
         return ActionResult.CONSUME;
     }
 
-    public static void fireStraight(@NonNull ServerPlayerEntity player, Vec3d playerEye, Vec3d direction, double spreadRadius) {
+    public static void fireStraight(@NonNull ServerPlayerEntity player, Vec3d playerEye, Vec3d direction, double spreadRadius, int amount) {
         ServerWorld world = player.getEntityWorld();
         double velocity = BetterOscConfig.railgunArrowVelocity.get();
 
-        for (int i = 0; i < 45; i++) {
+        for (int i = 0; i < amount; i++) {
             double offsetX = (random.nextDouble() - 0.5f) * spreadRadius * 2.0f;
             double offsetY = (random.nextDouble() - 0.5f) * spreadRadius * 2.0f;
             double offsetZ = (random.nextDouble() - 0.5f) * spreadRadius * 2.0f;
@@ -129,10 +134,10 @@ public final class Railgun {
             world.spawnEntity(arrow);
         }
     }
-    public static void fire360(@NonNull ServerPlayerEntity player, Vec3d playerEye, double spreadRadius) {
+    public static void fire360(@NonNull ServerPlayerEntity player, Vec3d playerEye, double spreadRadius, int amount) {
         ServerWorld world = player.getEntityWorld();
         double velocity = BetterOscConfig.railgunArrowVelocity.get() /2;
-        final int amount = 360;
+
         for (int i = 0; i < amount; i++) {
             // calc pos
             double randomOffset = (random.nextDouble() - 0.5f) * spreadRadius * 2.0f;
