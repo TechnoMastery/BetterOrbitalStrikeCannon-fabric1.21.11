@@ -63,6 +63,9 @@ public final class Railgun {
         ChargedProjectilesComponent charged = stack.get(DataComponentTypes.CHARGED_PROJECTILES);
         if (charged == null || charged.isEmpty()) return ActionResult.PASS;
 
+        final String type = nbt.getString("oc_type").orElse(null);
+        if (type == null) return ActionResult.PASS;
+
         double radius = nbt.getDouble("railgun_radius").orElse((double) 1.0F);
         if (radius <= 0.0F)
             radius = 1.0F;
@@ -75,11 +78,19 @@ public final class Railgun {
         Vec3d directionCopy = player.getRotationVec(1.0f);
 
         long delay = (long) (BetterOscConfig.railgunDelay.get() * 1000.0f);
-        server.execute(() -> new Timer().schedule(new TimerTask() {
-            public void run() {
-                server.execute(() -> fireStraight(player, eyeCopy, directionCopy, finalRadius));
-            }
-        }, delay));
+        if (type.equals(TYPE_STRAIGHT))
+            server.execute(() -> new Timer().schedule(new TimerTask() {
+                public void run() {
+                    server.execute(() -> fireStraight(player, eyeCopy, directionCopy, finalRadius));
+                }
+            }, delay));
+        else
+            server.execute(() -> new Timer().schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    server.execute(() -> fire360(player, eyeCopy, finalRadius));
+                }
+            }, delay));
 
         stack.set(DataComponentTypes.CHARGED_PROJECTILES, ChargedProjectilesComponent.DEFAULT);
         Betterosc.breakOrbitalCallItem(player, hand, stack);
