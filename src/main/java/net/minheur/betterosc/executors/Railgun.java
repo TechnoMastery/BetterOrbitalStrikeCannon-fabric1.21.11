@@ -22,17 +22,17 @@ import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Random;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.UUID;
+import java.util.*;
 
 public final class Railgun {
     public static final String TYPE_STRAIGHT = "railgun_straight";
     public static final String TYPE_360 = "railgun_360";
     private static final Random random = new Random();
 
-    public static @NonNull ItemStack createStraight(@Nullable Double radius) {
+    public static @NonNull ItemStack create(@Nullable Double radius, String type) {
+        if (!List.of(TYPE_STRAIGHT, TYPE_360).contains(type))
+            throw new IllegalArgumentException("Type should be one of railgun_straight, railgun_360");
+
         ItemStack stack = new ItemStack(Items.CROSSBOW);
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Railgun"));
         stack.setDamage(stack.getMaxDamage() -1);
@@ -42,14 +42,25 @@ public final class Railgun {
 
         NbtCompound nbt = new NbtCompound();
         nbt.putString("uuid", UUID.randomUUID().toString());
-        nbt.putString("oc_type", TYPE_STRAIGHT);
+        nbt.putString("oc_type", type);
         nbt.putDouble("radius", radius == null ? BetterOscConfig.railgunSpreadRadius.get() : radius);
 
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         return stack;
     }
+
+    public static @NonNull ItemStack createStraight(@Nullable Double radius) {
+        return create(radius, TYPE_STRAIGHT);
+    }
     public static @NonNull ItemStack createStraight() {
         return createStraight(null);
+    }
+
+    public static @NonNull ItemStack create360(@Nullable Double radius) {
+        return create(radius, TYPE_360);
+    }
+    public static @NonNull ItemStack create360() {
+        return create360(null);
     }
 
     public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID uuid, NbtCompound nbt, @NonNull ItemStack stack, Hand hand) {
