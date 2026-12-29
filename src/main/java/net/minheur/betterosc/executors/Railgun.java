@@ -43,7 +43,7 @@ public final class Railgun {
         NbtCompound nbt = new NbtCompound();
         nbt.putString("uuid", UUID.randomUUID().toString());
         nbt.putString("oc_type", type);
-        nbt.putDouble("radius", radius == null ? BetterOscConfig.railgunSpreadRadius.get() : radius);
+        if (radius != null) nbt.putDouble("radius", radius);
 
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         return stack;
@@ -77,7 +77,7 @@ public final class Railgun {
         final String type = nbt.getString("oc_type").orElse(null);
         if (type == null) return ActionResult.PASS;
 
-        double radius = nbt.getDouble("railgun_radius").orElse((double) 1.0F);
+        double radius = nbt.getDouble("railgun_radius").orElse(BetterOscConfig.railgunSpreadRadius.get());
         if (radius <= 0.0F)
             radius = 1.0F;
         final double finalRadius = radius;
