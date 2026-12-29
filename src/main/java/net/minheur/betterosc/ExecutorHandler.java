@@ -20,6 +20,13 @@ import java.util.UUID;
 
 public final class ExecutorHandler {
 
+    public static void give(ServerPlayerEntity player, @NonNull String type, int amount, JsonObject extra) {
+        for (int i = 0; i < amount; i++) {
+            ItemStack stack = make(player, type, extra);
+            if (!player.giveItemStack(stack))
+                player.dropItem(stack, true);
+        }
+    }
     public static @Nullable ItemStack make(ServerPlayerEntity player, @NonNull String type, JsonObject extra) {
         return switch (type) {
             case ConcentratedShot.TYPE_FIXED -> {
