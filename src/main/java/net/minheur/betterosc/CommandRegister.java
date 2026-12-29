@@ -1,7 +1,11 @@
 package net.minheur.betterosc;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -59,6 +63,16 @@ public final class CommandRegister {
     }
 
     private static void regGive(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(argument("payload", StringArgumentType.word())
+                .suggests(ExecutorHandler.getPayloadSuggestions())
+                .executes(source -> handleGive(source, false, false))
+                .then(argument("amount", IntegerArgumentType.integer())
+                        .executes(source -> handleGive(source, true, false))
+                        .then(argument("extra", StringArgumentType.greedyString())
+                                .executes(source -> handleGive(source, true, true)))
+                ).build());
+
+        /*
         buildGiveInstaCart(giveNode);
         buildGiveDarkness(giveNode);
         buildGiveRailgun(giveNode);
@@ -70,6 +84,7 @@ public final class CommandRegister {
         buildGiveWolf(giveNode);
         buildGiveCrashPig(giveNode);
         buildGiveConcentrated(giveNode);
+        */
     }
     private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {
         buildSpawnDarkness(spawnNode);
@@ -79,6 +94,34 @@ public final class CommandRegister {
         buildSpawnStab(spawnNode);
         buildSpawnWolves(spawnNode);
         buildSpawnCrashPig(spawnNode);
+    }
+
+    private static int handleGive(@NonNull CommandContext<ServerCommandSource> source, boolean hasAmount, boolean hasExtra) {
+        if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+        String type = StringArgumentType.getString(source, "payload");
+        if (!ExecutorHandler.PAYLOAD_TYPES.contains(type)) {
+            source.getSource().sendError(Text.literal("Could not find type " + type));
+            return 0;
+        }
+        int amount = hasAmount ? intTo1(source, "amount") : 1;
+        String extraStr = hasExtra ? StringArgumentType.getString(source, "extra") : "{}";
+        JsonObject extra;
+        try {
+            extra = JsonParser.parseString(extraStr).getAsJsonObject();
+        } catch (JsonSyntaxException e) {
+            source.getSource().sendError(Text.literal("Could not parse extra data"));
+            source.getSource().sendError(Text.literal("Defaulting"));
+            extra = new JsonObject();
+        }
+
+        ExecutorHandler.give(user, type, amount, extra);
+        source.getSource().sendFeedback(() -> Text.empty()
+                        .append(Text.literal("Gave you ").formatted(Formatting.RED))
+                        .append(Text.literal(String.valueOf(amount)).formatted(Formatting.RED, Formatting.UNDERLINE))
+                        .append(Text.literal(" " + type + " !").formatted(Formatting.RED)),
+                true
+        );
+        return 1;
     }
 
     // ---
