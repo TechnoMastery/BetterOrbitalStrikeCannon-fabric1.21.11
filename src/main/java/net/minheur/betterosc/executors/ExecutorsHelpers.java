@@ -18,6 +18,7 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minheur.betterosc.Betterosc;
+import net.minheur.betterosc.ExecutorHandler;
 import net.minheur.betterosc.UsedItemsState;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
@@ -27,6 +28,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public final class ExecutorsHelpers {
+
+    static void regType(String type) {
+        ExecutorHandler.PAYLOAD_TYPES.add(type);
+    }
 
     @Contract("null, !null, _ -> fail; null, null, !null -> fail; !null, null, _ -> fail; !null, !null, null -> fail")
     static void checkPositionedArgumentsNullStates(@Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world) {

@@ -1,5 +1,8 @@
 package net.minheur.betterosc;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ChargedProjectilesComponent;
@@ -7,13 +10,252 @@ import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 import net.minheur.betterosc.executors.*;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public final class ExecutorHandler {
+
+    public static final List<String> PAYLOAD_TYPES = List.of(
+            BlueSkull.TYPE_MOBILE, BlueSkull.TYPE_FIXED,
+            ConcentratedShot.TYPE_MOBILE, ConcentratedShot.TYPE_FIXED,
+            CrashPig.TYPE, Darkness.TYPE, InstantCart.TYPE,
+            Nuke.TYPE_MOBILE, Nuke.TYPE_FIXED,
+            Railgun.TYPE_360, Railgun.TYPE_STRAIGHT,
+            Stab.TYPE_MOBILE, Stab.TYPE_FIXED,
+            TotemStasis.TYPE_MOBILE, TotemStasis.TYPE_FIXED,
+            TpStasis.TYPE_MOBILE, TpStasis.TYPE_FIXED,
+            Wolves.TYPE_MOBILE, Wolves.TYPE_FIXED
+    );
+    @Contract(pure = true)
+    public static @NonNull SuggestionProvider<ServerCommandSource> getPayloadSuggestions() {
+        return (context, builder) -> {
+            PAYLOAD_TYPES.forEach(builder::suggest);
+            return builder.buildFuture();
+        };
+    }
+
+    public static void give(ServerPlayerEntity player, @NonNull String type, int amount, JsonObject extra) {
+        for (int i = 0; i < amount; i++) {
+            ItemStack stack = make(player, type, extra);
+            if (!player.giveItemStack(stack))
+                player.dropItem(stack, true);
+        }
+    }
+    public static @Nullable ItemStack make(ServerPlayerEntity player, @NonNull String type, JsonObject extra) {
+        return switch (type) {
+            case BlueSkull.TYPE_FIXED -> {
+                JsonElement skullAmountEle = extra.get("skullAmount");
+                JsonElement maxSkullAngleEle = extra.get("skullAngle");
+                JsonElement wavesEle = extra.get("waves");
+                JsonElement waveDelayEle = extra.get("waveDelay");
+
+                // optional fields (null if not specified)
+                Integer skullAmount = skullAmountEle == null ? null : skullAmountEle.getAsInt();
+                Double maxSkullAngle = maxSkullAngleEle == null ? null : maxSkullAngleEle.getAsDouble();
+                Integer waves = wavesEle == null ? null : wavesEle.getAsInt();
+                Double waveDelay = waveDelayEle == null ? null : waveDelayEle.getAsDouble();
+
+                // required fields
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                yield BlueSkull.create(x, z, targetWorld, skullAmount, maxSkullAngle, waves, waveDelay);
+            }
+            case BlueSkull.TYPE_MOBILE -> {
+                JsonElement skullAmountEle = extra.get("skullAmount");
+                JsonElement maxSkullAngleEle = extra.get("skullAngle");
+                JsonElement wavesEle = extra.get("waves");
+                JsonElement waveDelayEle = extra.get("waveDelay");
+
+                // optional fields
+                Integer skullAmount = skullAmountEle == null ? null : skullAmountEle.getAsInt();
+                Double maxSkullAngle = maxSkullAngleEle == null ? null : maxSkullAngleEle.getAsDouble();
+                Integer waves = wavesEle == null ? null : wavesEle.getAsInt();
+                Double waveDelay = waveDelayEle == null ? null : waveDelayEle.getAsDouble();
+
+                // no coords (mobile)
+                yield BlueSkull.create(null, null, null,
+                        skullAmount, maxSkullAngle, waves, waveDelay);
+            }
+            case ConcentratedShot.TYPE_FIXED -> {
+                // required fields
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                // optional fields
+                Integer tntAmount = extra.has("tntAmount") ? extra.get("tntAmount").getAsInt() : null;
+
+                yield ConcentratedShot.create(x, z, tntAmount, targetWorld);
+            }
+            case ConcentratedShot.TYPE_MOBILE -> {
+                // no coords
+                if (!extra.has("tntAmount")) yield ConcentratedShot.create(null); // no args
+                yield ConcentratedShot.create(extra.get("tntAmount").getAsInt()); // only tnt amount
+            }
+            case CrashPig.TYPE -> {
+                // required fields
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int y = extra.has("y") ? extra.get("y").getAsInt() : player.getBlockY();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                // optionals
+                Integer pigAmount = extra.has("pigAmount") ? extra.get("pigAmount").getAsInt() : null;
+
+                yield CrashPig.create(x, y, z, targetWorld, pigAmount);
+            }
+            case Darkness.TYPE -> {
+                // all fields are optionals
+                Integer radius = extra.has("radius") ? extra.get("radius").getAsInt() : null;
+                Integer duration = extra.has("duration") ? extra.get("duration").getAsInt() : null;
+
+                yield Darkness.create(radius, duration);
+            }
+            case InstantCart.TYPE -> InstantCart.create();
+            case Nuke.TYPE_FIXED -> {
+                // required
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                // optionals
+                Integer ringAmount = extra.has("ringAmount") ? extra.get("ringAmount").getAsInt() : null;
+
+                yield Nuke.create(ringAmount, x, z, targetWorld);
+            }
+            case Nuke.TYPE_MOBILE -> {
+                // only optional
+                Integer ringAmount = extra.has("ringAmount") ? extra.get("ringAmount").getAsInt() : null;
+                yield Nuke.create(ringAmount, null, null, null);
+            }
+            case Railgun.TYPE_STRAIGHT, Railgun.TYPE_360 -> {
+                Double radius = extra.has("radius") ? extra.get("radius").getAsDouble() : null;
+                yield Railgun.create(radius, type);
+            }
+            case Stab.TYPE_FIXED -> {
+                // required
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                yield Stab.create(x, z, targetWorld);
+            }
+            case Stab.TYPE_MOBILE -> Stab.create();
+            case TotemStasis.TYPE_FIXED -> {
+                // required fields
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int y = extra.has("y") ? extra.get("y").getAsInt() : player.getBlockY();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                // optionals
+                UUID target = extra.has("target") ?
+                        UUID.fromString(extra.get("target").getAsString()) :
+                        player.getUuid();
+
+                yield TotemStasis.createFixed(target, x, y, z, targetWorld);
+            }
+            case TotemStasis.TYPE_MOBILE -> {
+                // required fields
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int y = extra.has("y") ? extra.get("y").getAsInt() : player.getBlockY();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                yield TotemStasis.createMobile(x, y, z, targetWorld);
+            }
+            case TpStasis.TYPE_FIXED -> {
+                // required fields
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int y = extra.has("y") ? extra.get("y").getAsInt() : player.getBlockY();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                // optionals
+                UUID target = extra.has("target") ?
+                        UUID.fromString(extra.get("target").getAsString()) :
+                        player.getUuid();
+
+                yield TpStasis.createFixed(target, x, y, z, targetWorld);
+            }
+            case TpStasis.TYPE_MOBILE -> {
+                // required fields
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int y = extra.has("y") ? extra.get("y").getAsInt() : player.getBlockY();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                yield TpStasis.createMobile(x, y, z, targetWorld);
+            }
+            case Wolves.TYPE_MOBILE -> {
+                JsonElement wolvesAmount = extra.get("amount");
+                if (wolvesAmount == null) yield Wolves.createMobile();
+                yield Wolves.createMobile(wolvesAmount.getAsInt());
+            }
+            case Wolves.TYPE_FIXED ->  {
+                // optional
+                Integer wolvesAmount = extra.has("amount") ? extra.get("amount").getAsInt() : null;
+                // required
+                UUID target = extra.has("target") ?
+                        UUID.fromString(extra.get("target").getAsString()) :
+                        player.getUuid();
+
+                yield Wolves.createFixed(target, wolvesAmount);
+            }
+            default -> null;
+        };
+    }
 
     public static void registerUsage() {
         UseItemCallback.EVENT.register((player, world, hand) -> {

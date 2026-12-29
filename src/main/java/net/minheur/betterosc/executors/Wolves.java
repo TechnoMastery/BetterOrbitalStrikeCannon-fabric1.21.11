@@ -24,6 +24,8 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
 
+import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
+
 public final class Wolves {
     public static final String TYPE_FIXED = "wolf_fixed";
     public static final String TYPE_MOBILE = "wolf_mobile";

@@ -13,6 +13,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.UUID;
 
+import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
 import static net.minheur.betterosc.executors.ExecutorsHelpers.worldXYZNbt;
 
 public final class TotemStasis {

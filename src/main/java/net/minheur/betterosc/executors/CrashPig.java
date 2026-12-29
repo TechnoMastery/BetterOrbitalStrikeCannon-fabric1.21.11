@@ -29,6 +29,8 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
 
+import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
+
 public final class CrashPig {
     public static final String TYPE = "crash_pig";
 

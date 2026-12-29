@@ -30,6 +30,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 
+import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
 import static net.minheur.betterosc.executors.ExecutorsHelpers.worldXYZNbt;
 
 public final class TpStasis {
