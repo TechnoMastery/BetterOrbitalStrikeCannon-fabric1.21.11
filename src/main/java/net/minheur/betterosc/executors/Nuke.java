@@ -110,7 +110,7 @@ public final class Nuke {
                 double vx = dx * ((double) radius / (double) fuse) * velocityMultiplier;
                 double vz = dz * ((double) radius / (double) fuse) * velocityMultiplier;
                 TntEntity tnt = new TntEntity(world, (double)centerX + (double)0.5F, centerY, (double)centerZ + (double)0.5F, null);
-                tnt.setFuse(fuse);
+                tnt.setFuse(fuse + ringIndex *2);
                 tnt.setVelocity(vx, gravity, vz);
                 world.spawnEntity(tnt);
             }
