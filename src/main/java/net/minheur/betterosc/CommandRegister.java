@@ -255,7 +255,12 @@ public final class CommandRegister {
             giveRailgun(user, amount(source), DoubleArgumentType.getDouble(source, "radius"));
             messageGive(source, Formatting.YELLOW, amount(source), "Railgun");
             return 1;
-        })))).build());
+        })))).then(literal("360").executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            give(user, Railgun.create360());
+            messageGive(source, Formatting.YELLOW, 1, "Railgun");
+            return 1;
+        })).build());
     }
     private static void giveRailgun(ServerPlayerEntity player, int amount, @Nullable Double radius) {
         for (int i = 0; i < amount; i++) give(player, Railgun.createStraight(radius));
