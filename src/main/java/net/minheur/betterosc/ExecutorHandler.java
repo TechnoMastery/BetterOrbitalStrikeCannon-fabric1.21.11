@@ -43,7 +43,7 @@ public final class ExecutorHandler {
                 if (charged == null || charged.isEmpty()) return ActionResult.PASS;
 
                 return switch (type) {
-                    case Railgun.TYPE_STRAIGHT -> Railgun.handle(serverPlayer, uuid, nbt, stack, hand);
+                    case Railgun.TYPE_STRAIGHT, Railgun.TYPE_360 -> Railgun.handle(serverPlayer, uuid, nbt, stack, hand);
                     default -> ActionResult.PASS;
                 };
             }
