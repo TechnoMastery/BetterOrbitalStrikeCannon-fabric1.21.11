@@ -43,6 +43,37 @@ public final class ExecutorHandler {
     }
     public static @Nullable ItemStack make(ServerPlayerEntity player, @NonNull String type, JsonObject extra) {
         return switch (type) {
+            case BlueSkull.TYPE_FIXED -> {
+                JsonElement skullAmountEle = extra.get("skullAmount");
+                JsonElement maxSkullAngleEle = extra.get("skullAngle");
+                JsonElement wavesEle = extra.get("waves");
+                JsonElement waveDelayEle = extra.get("waveDelay");
+
+                Integer skullAmount = skullAmountEle == null ? null : skullAmountEle.getAsInt();
+                Double maxSkullAngle = maxSkullAngleEle == null ? null : maxSkullAngleEle.getAsDouble();
+                Integer waves = wavesEle == null ? null : wavesEle.getAsInt();
+                Double waveDelay = waveDelayEle == null ? null : waveDelayEle.getAsDouble();
+
+                int x = player.getBlockX();
+                int z = player.getBlockZ();
+                yield BlueSkull.create(x, z, player.getEntityWorld().getRegistryKey(),
+                        skullAmount, maxSkullAngle, waves, waveDelay);
+            }
+            case BlueSkull.TYPE_MOBILE -> {
+                JsonElement skullAmountEle = extra.get("skullAmount");
+                JsonElement maxSkullAngleEle = extra.get("skullAngle");
+                JsonElement wavesEle = extra.get("waves");
+                JsonElement waveDelayEle = extra.get("waveDelay");
+
+                Integer skullAmount = skullAmountEle == null ? null : skullAmountEle.getAsInt();
+                Double maxSkullAngle = maxSkullAngleEle == null ? null : maxSkullAngleEle.getAsDouble();
+                Integer waves = wavesEle == null ? null : wavesEle.getAsInt();
+                Double waveDelay = waveDelayEle == null ? null : waveDelayEle.getAsDouble();
+
+                if (skullAmount == null && maxSkullAngle == null) yield BlueSkull.create();
+                yield BlueSkull.create(null, null, null,
+                        skullAmount, maxSkullAngle, waves, waveDelay);
+            }
             case ConcentratedShot.TYPE_FIXED -> {
                 int x = player.getBlockX();
                 int z = player.getBlockZ();
@@ -76,6 +107,7 @@ public final class ExecutorHandler {
                 int intDuration = duration == null ? BetterOscConfig.darknessDuration.get() : duration.getAsInt();
                 yield Darkness.create(intRadius, intDuration);
             }
+            case InstantCart.TYPE -> InstantCart.create();
             case Nuke.TYPE_FIXED -> {
                 int ringAmount = extra.get("ringAmount").getAsInt();
                 int x = player.getBlockX();
@@ -84,37 +116,6 @@ public final class ExecutorHandler {
                 yield Nuke.create(ringAmount, x, z, player.getEntityWorld().getRegistryKey());
             }
             case Nuke.TYPE_MOBILE -> Nuke.create();
-            case BlueSkull.TYPE_FIXED -> {
-                JsonElement skullAmountEle = extra.get("skullAmount");
-                JsonElement maxSkullAngleEle = extra.get("skullAngle");
-                JsonElement wavesEle = extra.get("waves");
-                JsonElement waveDelayEle = extra.get("waveDelay");
-
-                Integer skullAmount = skullAmountEle == null ? null : skullAmountEle.getAsInt();
-                Double maxSkullAngle = maxSkullAngleEle == null ? null : maxSkullAngleEle.getAsDouble();
-                Integer waves = wavesEle == null ? null : wavesEle.getAsInt();
-                Double waveDelay = waveDelayEle == null ? null : waveDelayEle.getAsDouble();
-
-                int x = player.getBlockX();
-                int z = player.getBlockZ();
-                yield BlueSkull.create(x, z, player.getEntityWorld().getRegistryKey(),
-                        skullAmount, maxSkullAngle, waves, waveDelay);
-            }
-            case BlueSkull.TYPE_MOBILE -> {
-                JsonElement skullAmountEle = extra.get("skullAmount");
-                JsonElement maxSkullAngleEle = extra.get("skullAngle");
-                JsonElement wavesEle = extra.get("waves");
-                JsonElement waveDelayEle = extra.get("waveDelay");
-
-                Integer skullAmount = skullAmountEle == null ? null : skullAmountEle.getAsInt();
-                Double maxSkullAngle = maxSkullAngleEle == null ? null : maxSkullAngleEle.getAsDouble();
-                Integer waves = wavesEle == null ? null : wavesEle.getAsInt();
-                Double waveDelay = waveDelayEle == null ? null : waveDelayEle.getAsDouble();
-
-                if (skullAmount == null && maxSkullAngle == null) yield BlueSkull.create();
-                yield BlueSkull.create(null, null, null,
-                        skullAmount, maxSkullAngle, waves, waveDelay);
-            }
             case Railgun.TYPE_STRAIGHT -> {
                 JsonElement radius = extra.get("radius");
                 if (radius == null) yield Railgun.createStraight();
@@ -162,7 +163,6 @@ public final class ExecutorHandler {
                 if (wolvesAmount == null) yield Wolves.createFixed(player.getUuid());
                 yield Wolves.createFixed(player.getUuid(), wolvesAmount.getAsInt());
             }
-            case InstantCart.TYPE -> InstantCart.create();
             default -> null;
         };
     }
