@@ -29,10 +29,7 @@ import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
 public final class Railgun {
     public static final String TYPE_STRAIGHT = "railgun_straight";
     public static final String TYPE_360 = "railgun_360";
-    static {
-        regType(TYPE_STRAIGHT);
-        regType(TYPE_360);
-    }
+
     private static final Random random = new Random();
 
     public static @NonNull ItemStack create(@Nullable Double radius, String type) {

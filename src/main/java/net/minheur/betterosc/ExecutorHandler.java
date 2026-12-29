@@ -28,7 +28,17 @@ import java.util.UUID;
 
 public final class ExecutorHandler {
 
-    public static final List<String> PAYLOAD_TYPES = new ArrayList<>();
+    public static final List<String> PAYLOAD_TYPES = List.of(
+            BlueSkull.TYPE_MOBILE, BlueSkull.TYPE_FIXED,
+            ConcentratedShot.TYPE_MOBILE, ConcentratedShot.TYPE_FIXED,
+            CrashPig.TYPE, Darkness.TYPE, InstantCart.TYPE,
+            Nuke.TYPE_MOBILE, Nuke.TYPE_FIXED,
+            Railgun.TYPE_360, Railgun.TYPE_STRAIGHT,
+            Stab.TYPE_MOBILE, Stab.TYPE_FIXED,
+            TotemStasis.TYPE_MOBILE, TotemStasis.TYPE_FIXED,
+            TpStasis.TYPE_MOBILE, TpStasis.TYPE_FIXED,
+            Wolves.TYPE_MOBILE, Wolves.TYPE_FIXED
+    );
     @Contract(pure = true)
     public static @NonNull SuggestionProvider<ServerCommandSource> getPayloadSuggestions() {
         return (context, builder) -> {

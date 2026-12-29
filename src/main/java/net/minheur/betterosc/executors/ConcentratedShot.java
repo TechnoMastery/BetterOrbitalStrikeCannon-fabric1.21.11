@@ -28,10 +28,6 @@ import static net.minheur.betterosc.executors.ExecutorsHelpers.*;
 public final class ConcentratedShot {
     public static final String TYPE_FIXED = "concentrated_fixed";
     public static final String TYPE_MOBILE = "concentrated_mobile";
-    static {
-        regType(TYPE_MOBILE);
-        regType(TYPE_FIXED);
-    }
 
     @Contract("null, !null, _, _ -> fail; !null, null, _, _ -> fail; null, null, _, !null -> fail; !null, !null, _, null -> fail")
     public static @NonNull ItemStack create(@Nullable Integer x, @Nullable Integer z, @Nullable Integer amount, @Nullable RegistryKey<World> world) {

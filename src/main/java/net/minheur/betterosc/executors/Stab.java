@@ -32,10 +32,6 @@ import static net.minheur.betterosc.executors.ExecutorsHelpers.*;
 public final class Stab {
     public static final String TYPE_FIXED = "stab_fixed";
     public static final String TYPE_MOBILE = "stab_mobile";
-    static {
-        regType(TYPE_MOBILE);
-        regType(TYPE_FIXED);
-    }
 
     @Contract("null, !null, _ -> fail; !null, null, _ -> fail; null, null, !null -> fail; !null, !null, null -> fail")
     public static @NonNull ItemStack create(@Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world) {

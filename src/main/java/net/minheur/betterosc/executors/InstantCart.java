@@ -24,9 +24,6 @@ import static net.minheur.betterosc.executors.ExecutorsHelpers.*;
 public final class InstantCart {
 
     public static final String TYPE = "insta_cart";
-    static {
-        regType(TYPE);
-    }
 
     public static @NonNull ItemStack create() {
         // check null states

@@ -19,10 +19,6 @@ import static net.minheur.betterosc.executors.ExecutorsHelpers.worldXYZNbt;
 public final class TotemStasis {
     public static final String TYPE_FIXED = "totem_fixed";
     public static final String TYPE_MOBILE = "totem_mobile";
-    static {
-        regType(TYPE_MOBILE);
-        regType(TYPE_FIXED);
-    }
 
     public static @NonNull ItemStack createFixed(@Nullable UUID target, int x, int y, int z, @NonNull RegistryKey<World> world) {
         ItemStack stack = new ItemStack(Items.TOTEM_OF_UNDYING);

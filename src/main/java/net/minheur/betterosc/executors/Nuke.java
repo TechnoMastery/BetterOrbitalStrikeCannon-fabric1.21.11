@@ -25,10 +25,6 @@ import static net.minheur.betterosc.executors.ExecutorsHelpers.*;
 public final class Nuke {
     public static final String TYPE_FIXED = "nuke_fixed";
     public static final String TYPE_MOBILE = "nuke_mobile";
-    static {
-        regType(TYPE_MOBILE);
-        regType(TYPE_FIXED);
-    }
 
     @Contract("_, null, !null, _ -> fail; _, !null, null, _ -> fail; _, null, null, !null -> fail; _, !null, !null, null -> fail")
     public static @NonNull ItemStack create(@Nullable Integer ringAmount, @Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world) {

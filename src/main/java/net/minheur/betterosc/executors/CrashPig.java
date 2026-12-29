@@ -33,9 +33,6 @@ import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
 
 public final class CrashPig {
     public static final String TYPE = "crash_pig";
-    static {
-        regType(TYPE);
-    }
 
     @Contract("_, _, _, null, _ -> fail")
     public static @NonNull ItemStack create(int x, int y, int z, RegistryKey<World> targetWorld, @Nullable Integer amount) {
