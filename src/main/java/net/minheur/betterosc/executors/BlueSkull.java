@@ -31,6 +31,10 @@ import static net.minheur.betterosc.executors.ExecutorsHelpers.*;
 public final class BlueSkull {
     public static final String TYPE_FIXED = "wither_fixed";
     public static final String TYPE_MOBILE = "wither_mobile";
+    static {
+        regType(TYPE_MOBILE);
+        regType(TYPE_FIXED);
+    }
 
     @Contract("null, !null, _,_,_,_,_ -> fail; !null, null, _,_,_,_,_ -> fail; null, null, !null, _,_,_,_ -> fail; !null, !null, null, _,_,_,_ -> fail")
     public static @NonNull ItemStack create(@Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world,

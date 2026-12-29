@@ -30,11 +30,16 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 
+import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
 import static net.minheur.betterosc.executors.ExecutorsHelpers.worldXYZNbt;
 
 public final class TpStasis {
     public static final String TYPE_FIXED = "stasis_fixed";
     public static final String TYPE_MOBILE = "stasis_mobile";
+    static {
+        regType(TYPE_MOBILE);
+        regType(TYPE_FIXED);
+    }
 
     public static @NonNull ItemStack createFixed(@Nullable UUID target, int x, int y, int z, @NonNull RegistryKey<World> world) {
         ItemStack stack = new ItemStack(Items.FISHING_ROD);

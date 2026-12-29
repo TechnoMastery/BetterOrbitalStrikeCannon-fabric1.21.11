@@ -20,8 +20,13 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
 
+import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
+
 public final class Darkness {
     public static final String TYPE = "darkness";
+    static {
+        regType(TYPE);
+    }
 
     public static @NonNull ItemStack create(@Nullable Integer radius, @Nullable Integer timeSeconds) {
         ItemStack stack = new ItemStack(Items.FISHING_ROD);

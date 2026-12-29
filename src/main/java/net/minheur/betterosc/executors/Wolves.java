@@ -24,9 +24,15 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
 
+import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
+
 public final class Wolves {
     public static final String TYPE_FIXED = "wolf_fixed";
     public static final String TYPE_MOBILE = "wolf_mobile";
+    static {
+        regType(TYPE_MOBILE);
+        regType(TYPE_FIXED);
+    }
 
     public static @NonNull ItemStack createFixed(@Nullable UUID target, @Nullable Integer wolfAmount) {
         ItemStack stack = new ItemStack(Items.FISHING_ROD);
