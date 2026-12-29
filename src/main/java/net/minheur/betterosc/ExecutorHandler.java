@@ -2,6 +2,7 @@ package net.minheur.betterosc;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ChargedProjectilesComponent;
@@ -9,10 +10,12 @@ import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minheur.betterosc.config.BetterOscConfig;
 import net.minheur.betterosc.executors.*;
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -23,6 +26,13 @@ import java.util.UUID;
 public final class ExecutorHandler {
 
     public static final List<String> PAYLOAD_TYPES = new ArrayList<>();
+    @Contract(pure = true)
+    public static @NonNull SuggestionProvider<ServerCommandSource> getPayloadSuggestions() {
+        return (context, builder) -> {
+            PAYLOAD_TYPES.forEach(builder::suggest);
+            return builder.buildFuture();
+        };
+    }
 
     public static void give(ServerPlayerEntity player, @NonNull String type, int amount, JsonObject extra) {
         for (int i = 0; i < amount; i++) {
