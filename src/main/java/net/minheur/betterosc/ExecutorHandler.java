@@ -16,9 +16,22 @@ import net.minheur.betterosc.executors.*;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 public final class ExecutorHandler {
+
+    public static final List<String> PAYLOAD_TYPES = List.of(
+            BlueSkull.TYPE_MOBILE, BlueSkull.TYPE_FIXED,
+            ConcentratedShot.TYPE_MOBILE, ConcentratedShot.TYPE_FIXED,
+            CrashPig.TYPE, Darkness.TYPE, InstantCart.TYPE,
+            Nuke.TYPE_MOBILE, Nuke.TYPE_FIXED,
+            Railgun.TYPE_360, Railgun.TYPE_STRAIGHT,
+            Stab.TYPE_FIXED, Stab.TYPE_MOBILE,
+            TotemStasis.TYPE_FIXED, TotemStasis.TYPE_MOBILE,
+            TpStasis.TYPE_FIXED, TpStasis.TYPE_MOBILE,
+            Wolves.TYPE_FIXED, Wolves.TYPE_MOBILE
+    );
 
     public static void give(ServerPlayerEntity player, @NonNull String type, int amount, JsonObject extra) {
         for (int i = 0; i < amount; i++) {
