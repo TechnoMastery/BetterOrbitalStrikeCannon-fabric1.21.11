@@ -107,12 +107,12 @@ public final class CommandRegister {
     private static void buildSpawnRailgun(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("railgun").then(literal("straight").executes(source -> { // RAILGUN
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), BetterOscConfig.railgunSpreadRadius.get());
+            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), BetterOscConfig.railgunSpreadRadius.get(), BetterOscConfig.railgunStraightAmount.get());
             source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
             return 1;
         }).then(argument("radius", DoubleArgumentType.doubleArg()).executes(source -> { // RAILGUN - spread radius
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), DoubleArgumentType.getDouble(source, "radius"));
+            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), DoubleArgumentType.getDouble(source, "radius"), BetterOscConfig.railgunStraightAmount.get());
             source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
             return 1;
         }))).build());
@@ -255,7 +255,12 @@ public final class CommandRegister {
             giveRailgun(user, amount(source), DoubleArgumentType.getDouble(source, "radius"));
             messageGive(source, Formatting.YELLOW, amount(source), "Railgun");
             return 1;
-        })))).build());
+        })))).then(literal("360").executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            give(user, Railgun.create360());
+            messageGive(source, Formatting.YELLOW, 1, "Railgun");
+            return 1;
+        })).build());
     }
     private static void giveRailgun(ServerPlayerEntity player, int amount, @Nullable Double radius) {
         for (int i = 0; i < amount; i++) give(player, Railgun.createStraight(radius));

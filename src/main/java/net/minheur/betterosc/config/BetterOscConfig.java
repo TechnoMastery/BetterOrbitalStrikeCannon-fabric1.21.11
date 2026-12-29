@@ -18,6 +18,8 @@ public final class BetterOscConfig {
     public static IConfigEntry<Double> railgunDelay;
     public static IConfigEntry<Double> railgunArrowVelocity;
     public static IConfigEntry<Double> railgunSpreadRadius;
+    public static IConfigEntry<Integer> railgunStraightAmount;
+    public static IConfigEntry<Integer> railgun360Amount;
 
     public static IConfigEntry<Integer> wolfAmount;
 
@@ -56,6 +58,10 @@ public final class BetterOscConfig {
                 .withComments(true, "The velocity applied to the railgun's arrows");
         railgunSpreadRadius = builder.defineDouble("railgun-spread-radius", 1.0f)
                 .withComments(true, "Default spread multiplier applied to the arrows");
+        railgunStraightAmount = builder.defineInteger("railgun-straight-amount", 45)
+                .withComments(true, "Amount of arrows in the straight railgun");
+        railgun360Amount = builder.defineInteger("railgun-360-amount", 360)
+                .withComments(true, "Amount of arrows in the 360 railgun");
 
         wolfAmount = builder.defineInteger("wolf-amount", 150)
                 .withComments(true, "The amount of wolves in a wolf orbital by default");
