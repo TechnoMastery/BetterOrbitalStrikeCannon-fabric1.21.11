@@ -31,7 +31,7 @@ public final class EntityCannon {
             if (world.spawnEntity(entity) && extraSnbt != null && server != null) try {
                 server.getCommandManager().getDispatcher().execute(
                         "execute as " + entity.getUuidAsString()
-                                + " run data merge entity @s {Silent:1b,Glowing:1b}",
+                                + " run data merge entity @s " + extraSnbt,
                         server.getCommandSource()
                 );
             } catch (CommandSyntaxException ignored) {}
