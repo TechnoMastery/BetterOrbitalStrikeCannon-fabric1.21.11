@@ -67,12 +67,12 @@ public final class Wolves {
 
                 UUID targetUUID = UUID.fromString(nbt.getString("target").orElse(player.getUuidAsString()));
                 ServerPlayerEntity target = server.getPlayerManager().getPlayer(targetUUID);
-                final ServerPlayerEntity finalTarget = target == null ? player : target;
+                if (target == null) return Optional.of(ActionResult.PASS); // target player is not online : void
 
                 server.execute(() -> (new Timer()).schedule(new TimerTask() {
                     @Override
                     public void run() {
-                        server.execute(() -> spawn(finalTarget, finalAmount));
+                        server.execute(() -> spawn(target, finalAmount));
                     }
                 }, delay));
                 return Optional.empty();
