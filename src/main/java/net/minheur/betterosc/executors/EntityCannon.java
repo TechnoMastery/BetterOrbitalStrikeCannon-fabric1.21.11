@@ -14,13 +14,11 @@ public final class EntityCannon {
     public static final String TYPE_FIXED = "entity_fixed";
     public static final String TYPE_MOBILE = "entity_mobile";
 
-    public static void spawn(@NonNull ServerPlayerEntity player, int amount, EntityType<?> entityType, @Nullable String extraSnbt) {
+    public static void spawn(@NonNull ServerPlayerEntity player, int x, int y, int z,
+                             int amount, EntityType<?> entityType, @Nullable String extraSnbt) {
         ServerWorld world = player.getEntityWorld();
         MinecraftServer server = world.getServer();
-        // todo: handle coords upping
-        double x = player.getX();
-        double y = player.getY();
-        double z = player.getZ();
+        y += 50; // up y | todo: find good value
 
         // spawn wolves
         for (int i = 0; i < amount; i++) {
