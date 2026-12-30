@@ -13,9 +13,19 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Optional;
+import java.util.Timer;
+import java.util.TimerTask;
+import java.util.UUID;
 
 import static net.minheur.betterosc.executors.ExecutorsHelpers.*;
 
@@ -39,11 +49,39 @@ public final class EntityCannon {
         return stack;
     }
 
-    public static void spawn(@NonNull ServerPlayerEntity player, int x, int y, int z,
+    public static ActionResult handle(@NonNull ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
+        return ExecutorsHelpers.handle(player, itemUUID, nbt, hand, stack, new Handle() {
+            @Override
+            protected Optional<ActionResult> execute() {
+                ResultXZDim resultXZDim = getXZDim(nbt, world, player);
+                if (resultXZDim.returnsPass()) return Optional.of(ActionResult.PASS);
+                int x = resultXZDim.x(), z = resultXZDim.z();
+                ServerWorld targetWorld = resultXZDim.targetWorld();
+
+                int amount = nbt.getInt("amount").orElseThrow();
+                String snbt = nbt.getString("snbt").orElse(null);
+                String entityTypeStr = nbt.getString("entity").orElseThrow();
+                Identifier entityTypeId = Identifier.tryParse(entityTypeStr);
+                if (entityTypeId == null) return Optional.of(ActionResult.PASS);
+                EntityType<?> entityType = Registries.ENTITY_TYPE.get(entityTypeId);
+
+                long delay = (long) (BetterOscConfig.rodCastDelay.get() * 1000.0f);
+
+                server.execute(() -> new Timer().schedule(new TimerTask() {
+                    @Override
+                    public void run() {
+                        server.execute(() -> spawn(targetWorld, x, z, amount, entityType, snbt));
+                    }
+                }, delay));
+                return Optional.empty();
+            }
+        });
+    }
+
+    public static void spawn(@NonNull ServerWorld world, int x, int z,
                              int amount, EntityType<?> entityType, @Nullable String extraSnbt) {
-        ServerWorld world = player.getEntityWorld();
         MinecraftServer server = world.getServer();
-        y += 50; // up y | todo: find good value
+        int y = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z)+ 50; // up y | todo: find good value
 
         // spawn wolves
         for (int i = 0; i < amount; i++) {
