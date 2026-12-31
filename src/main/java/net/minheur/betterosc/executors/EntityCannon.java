@@ -5,6 +5,10 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageSources;
+import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
@@ -16,6 +20,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minheur.betterosc.config.BetterOscConfig;
@@ -83,19 +88,30 @@ public final class EntityCannon {
     public static void spawn(@NonNull ServerWorld world, int x, int z,
                              int amount, EntityType<?> entityType, @Nullable String extraSnbt) {
         MinecraftServer server = world.getServer();
-        int y = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z)+ 50; // up y | todo: find good value
+        int y = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z)+ 20; // up y
 
-        // spawn wolves
-        int failed = 0;
+        // spawn entities
         for (int i = 0; i < amount; i++) {
-            Entity entity = entityType.create(world, null);
+            Entity entity = entityType.spawn(world, BlockPos.ofFloored(x, y, z), SpawnReason.COMMAND);
             if (entity == null) { // assert no null entities
-                failed++;
                 continue;
             }
             entity.setPosition(x, y, z);
 
-            if (world.spawnEntity(entity) && extraSnbt != null && server != null) try {
+            // small random velocity
+            double angle = world.getRandom().nextDouble() * Math.PI * 2;
+            double speed = 0.05 + world.getRandom().nextDouble() * 0.05;
+
+            entity.setVelocity(
+                    Math.cos(angle) * speed,
+                    0.0,
+                    Math.sin(angle) * speed
+            );
+
+            // if (!world.spawnEntity(entity)) { continue; }
+            entity.damage(world, world.getDamageSources().cramming(), 0.01f);
+
+            if (extraSnbt != null && server != null) try {
                 server.getCommandManager().getDispatcher().execute(
                         "execute as " + entity.getUuidAsString()
                                 + " run data merge entity @s " + extraSnbt,
@@ -103,8 +119,6 @@ public final class EntityCannon {
                 );
             } catch (CommandSyntaxException ignored) {}
         }
-        if (failed > 0) LoggerFactory.getLogger("Betterosc/entityCannon")
-                .error("Failed to spawn {} entities because they were null", failed);
     }
 
 }
