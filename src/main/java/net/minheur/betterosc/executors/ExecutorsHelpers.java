@@ -38,8 +38,6 @@ public final class ExecutorsHelpers {
         if (x == null && (z != null || world != null)) throw new IllegalArgumentException("Both x, z and world should be either null or non-null !");
         if (z == null && x != null) throw new IllegalArgumentException("Both x, z and world should be either null or non-null !");
         if (world == null && x != null) throw new IllegalArgumentException("Both x, z and world should be either null or non-null !");
-
-        new ItemStack(Items.FISHING_ROD);
     }
     static @NonNull ItemStack mkDefaultRod() {
         ItemStack stack = new ItemStack(Items.FISHING_ROD);

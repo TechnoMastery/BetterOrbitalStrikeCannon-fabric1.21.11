@@ -7,9 +7,11 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.component.type.NbtComponent;
+import net.minecraft.entity.EntityType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.command.ServerCommandSource;
@@ -24,6 +26,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class ExecutorHandler {
@@ -32,6 +35,7 @@ public final class ExecutorHandler {
             BlueSkull.TYPE_MOBILE, BlueSkull.TYPE_FIXED,
             ConcentratedShot.TYPE_MOBILE, ConcentratedShot.TYPE_FIXED,
             CrashPig.TYPE, Darkness.TYPE, InstantCart.TYPE,
+            EntityCannon.TYPE_MOBILE, EntityCannon.TYPE_FIXED,
             Nuke.TYPE_MOBILE, Nuke.TYPE_FIXED,
             Railgun.TYPE_360, Railgun.TYPE_STRAIGHT,
             Stab.TYPE_MOBILE, Stab.TYPE_FIXED,
@@ -137,6 +141,43 @@ public final class ExecutorHandler {
                 Integer duration = extra.has("duration") ? extra.get("duration").getAsInt() : null;
 
                 yield Darkness.create(radius, duration);
+            }
+            case EntityCannon.TYPE_FIXED -> {
+                // required
+                int x = extra.has("x") ? extra.get("x").getAsInt() : player.getBlockX();
+                int z = extra.has("z") ? extra.get("z").getAsInt() : player.getBlockZ();
+                int amount = extra.has("amount") ? extra.get("amount").getAsInt() : 1;
+                String entityTypeStr = extra.has("entity") ? extra.get("entity").getAsString() : null;
+                if (entityTypeStr == null) entityTypeStr = "minecraft:armor_stand";
+
+                Identifier entityTypeId = Identifier.tryParse(entityTypeStr);
+                EntityType<?> entityType = entityTypeId == null ? EntityType.ARMOR_STAND :
+                        Registries.ENTITY_TYPE.get(entityTypeId);
+
+                String dim = extra.has("dim") ? extra.get("dim").getAsString() : null;
+                RegistryKey<World> targetWorld = dim == null ? player.getEntityWorld().getRegistryKey() :
+                        RegistryKey.of(RegistryKeys.WORLD,
+                                Identifier.tryParse(dim));
+
+                // optionals
+                String snbt = extra.has("snbt") ? extra.get("snbt").getAsString() : null;
+
+                yield EntityCannon.create(x, z, targetWorld, amount, entityType, snbt);
+            }
+            case EntityCannon.TYPE_MOBILE -> {
+                // required
+                int amount = extra.has("amount") ? extra.get("amount").getAsInt() : 1;
+                String entityTypeStr = extra.has("entity") ? extra.get("entity").getAsString() : null;
+                if (entityTypeStr == null) entityTypeStr = "minecraft:armor_stand";
+
+                Identifier entityTypeId = Identifier.tryParse(entityTypeStr);
+                EntityType<?> entityType = entityTypeId == null ? EntityType.ARMOR_STAND :
+                        Registries.ENTITY_TYPE.get(entityTypeId);
+
+                // optionals
+                String snbt = extra.has("snbt") ? extra.get("snbt").getAsString() : null;
+
+                yield EntityCannon.create(null, null, null, amount, entityType, snbt);
             }
             case InstantCart.TYPE -> InstantCart.create();
             case Nuke.TYPE_FIXED -> {
@@ -296,11 +337,14 @@ public final class ExecutorHandler {
                     case ConcentratedShot.TYPE_FIXED, ConcentratedShot.TYPE_MOBILE ->
                             ConcentratedShot.handle(serverPlayer, uuid, nbt, hand, stack);
                     case Nuke.TYPE_FIXED, Nuke.TYPE_MOBILE -> Nuke.handle(serverPlayer, uuid, nbt, hand, stack);
-                    case BlueSkull.TYPE_FIXED, BlueSkull.TYPE_MOBILE -> BlueSkull.handle(serverPlayer, uuid, nbt, hand, stack);
+                    case BlueSkull.TYPE_FIXED, BlueSkull.TYPE_MOBILE ->
+                            BlueSkull.handle(serverPlayer, uuid, nbt, hand, stack);
                     case Stab.TYPE_FIXED, Stab.TYPE_MOBILE -> Stab.handle(serverPlayer, uuid, nbt, hand, stack);
                     case TpStasis.TYPE_FIXED, TpStasis.TYPE_MOBILE ->
                             TpStasis.handle(serverPlayer, uuid, nbt, hand, stack);
                     case Wolves.TYPE_MOBILE, Wolves.TYPE_FIXED -> Wolves.handle(serverPlayer, uuid, nbt, hand, stack);
+                    case EntityCannon.TYPE_FIXED, EntityCannon.TYPE_MOBILE ->
+                            EntityCannon.handle(serverPlayer, uuid, nbt, hand, stack);
                     case Darkness.TYPE -> Darkness.handle(serverPlayer, uuid, nbt, hand, stack);
                     case CrashPig.TYPE -> CrashPig.handle(serverPlayer, uuid, nbt, hand, stack);
                     case InstantCart.TYPE -> InstantCart.handle(serverPlayer, uuid, hand, stack);
