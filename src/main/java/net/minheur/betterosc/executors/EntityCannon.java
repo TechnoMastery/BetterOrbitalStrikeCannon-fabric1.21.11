@@ -38,7 +38,8 @@ public final class EntityCannon {
                                             int entityAmount, @NonNull EntityType<?> entityType, @Nullable String extraSnbt) {
         checkPositionedArgumentsNullStates(x, z, world);
         ItemStack stack = mkDefaultRod();
-        stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Entity cannon of " + entityType.getName().getLiteralString()));
+        stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Entity cannon of " +
+                Text.translatable(entityType.getTranslationKey()).getString()));
 
         NbtCompound nbt = nullableXZNbt(x, z, world, TYPE_MOBILE, TYPE_FIXED);
         nbt.putString("entity", Registries.ENTITY_TYPE.getId(entityType).toString());
