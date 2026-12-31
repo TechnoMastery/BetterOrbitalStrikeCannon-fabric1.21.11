@@ -15,6 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -106,5 +107,6 @@ public final class Wolves {
             wolf.setVelocity(vx, vy, vz);
             world.spawnEntity(wolf);
         }
+        Betterosc.LOGGER.info("Spawned {} wolves for {}", amount, player.getName().toString());
     }
 }

@@ -13,6 +13,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
@@ -115,6 +116,6 @@ public final class Nuke {
                 world.spawnEntity(tnt);
             }
         }
-
+        Betterosc.LOGGER.info("Spawned a nuke at {} {} in {}", centerX, centerZ, world.getRegistryKey().getValue().toString());
     }
 }

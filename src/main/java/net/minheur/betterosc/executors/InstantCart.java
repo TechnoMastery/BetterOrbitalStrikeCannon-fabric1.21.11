@@ -11,6 +11,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
+import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 
@@ -60,5 +61,6 @@ public final class InstantCart {
         cart.setVelocity(0.0, -1.0, 0.0);
         cart.velocityDirty = true;
         world.spawnEntity(cart);
+        Betterosc.LOGGER.info("Spawned a cart at {} {} {} in {}", x, y, z, world.getRegistryKey().getValue().toString());
     }
 }

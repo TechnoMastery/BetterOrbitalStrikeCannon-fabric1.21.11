@@ -112,5 +112,6 @@ public final class TpStasis {
         player.teleport(targetWorld, x, y, z, Set.of(), yaw, pitch, true);
         targetWorld.playSound(null, x, y, z, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1.0F, 1.0F);
         targetWorld.spawnParticles(ParticleTypes.PORTAL, x, y + 1, z, 50, 0.5F, 0.5F, 0.5F, 0.5F);
+        Betterosc.LOGGER.info("TPed {} to {} {} {} in {}", player.getName().toString(), x, y, z, targetWorld.getRegistryKey().getValue().toString());
     }
 }

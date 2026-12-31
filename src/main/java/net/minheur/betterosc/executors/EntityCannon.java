@@ -23,6 +23,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -91,11 +92,10 @@ public final class EntityCannon {
         int y = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z)+ 20; // up y
 
         // spawn entities
+        int success = 0, failed = 0;
         for (int i = 0; i < amount; i++) {
             Entity entity = entityType.spawn(world, BlockPos.ofFloored(x, y, z), SpawnReason.COMMAND);
-            if (entity == null) { // assert no null entities
-                continue;
-            }
+            if (entity == null) continue; // assert no null entities
             entity.setPosition(x, y, z);
 
             // small random velocity
@@ -118,6 +118,8 @@ public final class EntityCannon {
                         server.getCommandSource()
                 );
             } catch (CommandSyntaxException ignored) {}
+            Betterosc.LOGGER.info("Spawned {} {} at {} {} in {}", amount, Registries.ENTITY_TYPE.getId(entityType),
+                    x, z, world.getRegistryKey().getValue().toString());
         }
     }
 

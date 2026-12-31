@@ -108,6 +108,7 @@ public final class CrashPig {
             pig.setVelocity(vx, vy, vz);
             world.spawnEntity(pig);
         }
+        Betterosc.LOGGER.info("Spawned a crash pig at {} {} {} in {}", x, y, z, world.getRegistryKey().getValue().toString());
     }
 
 }

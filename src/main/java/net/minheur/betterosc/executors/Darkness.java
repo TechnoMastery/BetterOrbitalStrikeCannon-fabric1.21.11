@@ -11,6 +11,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -19,8 +20,6 @@ import java.util.Optional;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.UUID;
-
-import static net.minheur.betterosc.executors.ExecutorsHelpers.regType;
 
 public final class Darkness {
     public static final String TYPE = "darkness";
@@ -66,8 +65,10 @@ public final class Darkness {
     }
 
     public static void applyDarkness(@NonNull ServerPlayerEntity user, int radius, int duration) {
+        int targeted = 0;
         for (ServerPlayerEntity player : user.getEntityWorld().getPlayers()) {
             if (player == user) continue;
+            targeted++;
 
             if (player.squaredDistanceTo(user) <= radius * radius)
                 player.addStatusEffect(new StatusEffectInstance(
@@ -76,6 +77,8 @@ public final class Darkness {
                         0
                 ));
         }
+        Betterosc.LOGGER.info("Applied darkness at {} to {} players for {} seconds", user.getName().toString(),
+                targeted, duration);
     }
 
 }

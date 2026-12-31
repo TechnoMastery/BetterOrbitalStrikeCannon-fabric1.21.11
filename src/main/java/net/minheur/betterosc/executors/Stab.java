@@ -17,6 +17,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
@@ -103,5 +104,6 @@ public final class Stab {
                 world.spawnEntity(tnt);
             }
         }
+        Betterosc.LOGGER.info("Spawned a stab at {} {} in {}", centerX, centerZ, world.getRegistryKey().getValue().toString());
     }
 }

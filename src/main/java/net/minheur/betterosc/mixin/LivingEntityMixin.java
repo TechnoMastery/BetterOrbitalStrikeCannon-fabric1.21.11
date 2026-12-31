@@ -15,6 +15,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
+import net.minheur.betterosc.Betterosc;
 import net.minheur.betterosc.UsedItemsState;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -89,5 +90,7 @@ public abstract class LivingEntityMixin {
         target.teleport(targetWorld, (double)x, y, (double)z, Set.of(), getHeadYaw(), 0.0f, true);
         world.playSound(null, (double)x, y, (double)z, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1.0F, 1.0F);
         world.spawnParticles(ParticleTypes.PORTAL, (double)x, y + 1, (double)z, 50, 0.5F, 0.5F, 0.5F, 0.5F);
+
+        Betterosc.LOGGER.info("{} poped and got TPed to {} {} {} in {}", target.getName().toString(), x, y, z, targetWorld.getRegistryKey().getValue().toString());
     }
 }

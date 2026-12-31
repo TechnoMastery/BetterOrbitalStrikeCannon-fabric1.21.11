@@ -136,6 +136,7 @@ public final class Railgun {
             arrow.setOnFireFor(Integer.MAX_VALUE);
             world.spawnEntity(arrow);
         }
+        Betterosc.LOGGER.info("Fired straight railgun at {}", player.getName().toString());
     }
     public static void fire360(@NonNull ServerPlayerEntity player, Vec3d playerEye, double spreadRadius, int amount) {
         ServerWorld world = player.getEntityWorld();
@@ -161,5 +162,6 @@ public final class Railgun {
             // spawn
             world.spawnEntity(arrow);
         }
+        Betterosc.LOGGER.info("Fired 360 railgun at {}", player.getName().toString());
     }
 }
