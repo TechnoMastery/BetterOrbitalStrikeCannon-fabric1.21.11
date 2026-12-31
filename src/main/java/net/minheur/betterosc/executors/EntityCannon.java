@@ -21,6 +21,7 @@ import net.minecraft.world.World;
 import net.minheur.betterosc.config.BetterOscConfig;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
 import java.util.Timer;
@@ -85,9 +86,13 @@ public final class EntityCannon {
         int y = world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z)+ 50; // up y | todo: find good value
 
         // spawn wolves
+        int failed = 0;
         for (int i = 0; i < amount; i++) {
             Entity entity = entityType.create(world, null);
-            if (entity == null) continue; // assert no null entities
+            if (entity == null) { // assert no null entities
+                failed++;
+                continue;
+            }
             entity.setPosition(x, y, z);
 
             if (world.spawnEntity(entity) && extraSnbt != null && server != null) try {
@@ -98,6 +103,8 @@ public final class EntityCannon {
                 );
             } catch (CommandSyntaxException ignored) {}
         }
+        if (failed > 0) LoggerFactory.getLogger("Betterosc/entityCannon")
+                .error("Failed to spawn {} entities because they were null", failed);
     }
 
 }
