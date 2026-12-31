@@ -337,11 +337,14 @@ public final class ExecutorHandler {
                     case ConcentratedShot.TYPE_FIXED, ConcentratedShot.TYPE_MOBILE ->
                             ConcentratedShot.handle(serverPlayer, uuid, nbt, hand, stack);
                     case Nuke.TYPE_FIXED, Nuke.TYPE_MOBILE -> Nuke.handle(serverPlayer, uuid, nbt, hand, stack);
-                    case BlueSkull.TYPE_FIXED, BlueSkull.TYPE_MOBILE -> BlueSkull.handle(serverPlayer, uuid, nbt, hand, stack);
+                    case BlueSkull.TYPE_FIXED, BlueSkull.TYPE_MOBILE ->
+                            BlueSkull.handle(serverPlayer, uuid, nbt, hand, stack);
                     case Stab.TYPE_FIXED, Stab.TYPE_MOBILE -> Stab.handle(serverPlayer, uuid, nbt, hand, stack);
                     case TpStasis.TYPE_FIXED, TpStasis.TYPE_MOBILE ->
                             TpStasis.handle(serverPlayer, uuid, nbt, hand, stack);
                     case Wolves.TYPE_MOBILE, Wolves.TYPE_FIXED -> Wolves.handle(serverPlayer, uuid, nbt, hand, stack);
+                    case EntityCannon.TYPE_FIXED, EntityCannon.TYPE_MOBILE ->
+                            EntityCannon.handle(serverPlayer, uuid, nbt, hand, stack);
                     case Darkness.TYPE -> Darkness.handle(serverPlayer, uuid, nbt, hand, stack);
                     case CrashPig.TYPE -> CrashPig.handle(serverPlayer, uuid, nbt, hand, stack);
                     case InstantCart.TYPE -> InstantCart.handle(serverPlayer, uuid, hand, stack);
