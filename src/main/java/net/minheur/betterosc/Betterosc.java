@@ -28,6 +28,7 @@ import net.minheur.betterosc.mafia.MafiaPlayersState;
 import net.minheur.betterosc.plugin.DefaultRecipesHandler;
 import net.minheur.betterosc.plugin.CommandCrafterPlugin;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.URI;
@@ -40,6 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class Betterosc implements ModInitializer {
 
     public static final String MODID = "betterosc";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
     public static final AtomicBoolean isCommandCrafterModPresent = new AtomicBoolean(false);
 
